@@ -1,4 +1,5 @@
-import { formatearMinutos } from './formato';
+import { formatearFecha, formatearMinutos } from './formato';
+import { fechaIsoLocal } from './procesadoActa';
 import type { ContenidoCompartible } from '../services/compartirService';
 import type { FormatoArchivo, PlantillaResumen } from '../types';
 
@@ -145,4 +146,15 @@ const NOMBRE_FORMATO: Record<FormatoArchivo, string> = { PDF: 'PDF', WORD: 'Word
 /** Texto del botón principal de la hoja según lo elegido. */
 export function etiquetaBotonCompartir(formato: FormatoArchivo, comoEnlace: boolean): string {
   return comoEnlace ? 'Crear enlace de 24 h' : `Compartir ${NOMBRE_FORMATO[formato]}`;
+}
+
+/**
+ * Texto del estado del acta junto al resumen (ADR-010): el borrador de la IA
+ * pide revisarlo; la versión revisada dice cuándo. `corto` para la cabecera
+ * de los resúmenes que no son acta formal, donde comparte fila con el título.
+ */
+export function etiquetaRevision(revisadoEn: string | null, corto = false): string {
+  if (!revisadoEn) return corto ? 'Borrador · revísalo' : 'Borrador generado · revísalo';
+  const fecha = formatearFecha(fechaIsoLocal(new Date(revisadoEn)));
+  return corto ? `Revisada · ${fecha}` : `Revisada el ${fecha}`;
 }

@@ -17,9 +17,16 @@ export type InputProps = TextInputProps & {
   right?: React.ReactNode;
   /** 36 en formularios de escritorio, 44 en acceso y móvil. */
   height?: 36 | 44;
+  /**
+   * Campo de varias líneas con alto para este número de líneas: sustituye a
+   * `height` y activa `multiline`. El texto empieza arriba, no centrado.
+   */
+  lineas?: number;
 };
 
-export function Input({ label, help, helpTone = 'neutral', error, icon, right, height = 44, onFocus, onBlur, style, ...rest }: InputProps) {
+const ALTO_LINEA = 22;
+
+export function Input({ label, help, helpTone = 'neutral', error, icon, right, height = 44, lineas, onFocus, onBlur, style, ...rest }: InputProps) {
   const t = useTheme();
   const c = t.colors;
   const [focused, setFocused] = useState(false);
@@ -33,9 +40,9 @@ export function Input({ label, help, helpTone = 'neutral', error, icon, right, h
       </Text>
       <View
         style={{
-          height,
+          height: lineas ? lineas * ALTO_LINEA + t.spacing[5] : height,
           flexDirection: 'row',
-          alignItems: 'center',
+          alignItems: lineas ? 'stretch' : 'center',
           gap: t.spacing[2],
           paddingHorizontal: t.spacing[3],
           borderRadius: t.radius.md,
@@ -48,6 +55,7 @@ export function Input({ label, help, helpTone = 'neutral', error, icon, right, h
         {icon?.(c.text2)}
         <TextInput
           {...rest}
+          multiline={lineas ? true : rest.multiline}
           accessibilityLabel={label}
           placeholderTextColor={c.text3}
           onFocus={(e) => {
@@ -62,7 +70,10 @@ export function Input({ label, help, helpTone = 'neutral', error, icon, right, h
           // el navegador añade su propio contorno azul encima en web. `minWidth: 0`
           // porque en web el <input> tiene un ancho mínimo propio y, en una fila
           // de dos campos, un texto largo lo ensanchaba y descuadraba el formulario.
-          style={[t.typography.body, { flex: 1, minWidth: 0, color: c.text, fontSize: 15, paddingVertical: 0, outlineStyle: 'none' } as never, style]}
+          style={[t.typography.body, { flex: 1, minWidth: 0, color: c.text, fontSize: 15, paddingVertical: 0, outlineStyle: 'none' } as never,
+            lineas ? { paddingVertical: t.spacing[2], lineHeight: ALTO_LINEA, textAlignVertical: 'top' } : null,
+            style,
+          ]}
         />
         {right}
       </View>

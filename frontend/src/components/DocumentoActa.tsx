@@ -1,7 +1,9 @@
 import { View } from 'react-native';
+import { Check } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { Text, AIMark } from '../../components/ui';
 import { formatearMinutos } from '../utils/formato';
+import { etiquetaRevision } from '../utils/detalleActa';
 import { PuntosResumen } from './TarjetaSeccionResumen';
 import type { ActaDetalle, SeccionResumen } from '../types';
 
@@ -11,6 +13,8 @@ interface Props {
   /** Nombre de la organización si se conoce; sin él el encabezado dice solo "Acta". */
   organizacion: string | null;
   amplio: boolean;
+  /** Cuándo se revisó (ISO), o `null` si es el borrador de la IA (ADR-010). */
+  revisadoEn: string | null;
 }
 
 /**
@@ -18,7 +22,7 @@ interface Props {
  * `MinutesScreen.html`). Solo metadatos reales: el kit trae hora, lugar,
  * cargos y número de acta, que la reunión no guarda.
  */
-export function DocumentoActa({ acta, secciones, organizacion, amplio }: Props) {
+export function DocumentoActa({ acta, secciones, organizacion, amplio, revisadoEn }: Props) {
   const t = useTheme();
   const asistentes = acta.participantes.length > 0 ? acta.participantes.join(', ') : 'Sin registrar';
   const meta: ReadonlyArray<[string, string]> = [
@@ -44,9 +48,13 @@ export function DocumentoActa({ acta, secciones, organizacion, amplio }: Props) 
           {organizacion ? `${organizacion} · Acta` : 'Acta'}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing[1] + 2 }}>
-          <AIMark size={t.size.iconSm - 2} />
-          <Text variant="label" color="brandStrong">
-            Borrador generado · revísalo
+          {revisadoEn ? (
+            <Check size={t.size.iconSm - 2} color={t.colors.success} strokeWidth={2} />
+          ) : (
+            <AIMark size={t.size.iconSm - 2} />
+          )}
+          <Text variant="label" color={revisadoEn ? 'success' : 'brandStrong'}>
+            {etiquetaRevision(revisadoEn)}
           </Text>
         </View>
       </View>

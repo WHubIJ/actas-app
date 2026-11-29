@@ -64,7 +64,8 @@ el `CLAUDE.md` raíz); las referencias visuales están en `design/` en la raíz 
     Actas, Equipos o Cuenta la barra resalta "Más", que es el camino de vuelta.
   - `NuevaGrabacionScreen` — título y participantes opcionales; crea la reunión antes de grabar.
   - `GrabacionScreen` — graba con `expo-audio`, sube los clips a Storage y finaliza la reunión.
-  - `DetalleActaScreen` — resumen y transcripción en pestañas, generar resumen y compartir.
+  - `DetalleActaScreen` — resumen y transcripción en pestañas, generar resumen, revisar el acta
+    (`EditorActa`, por secciones; ADR-010) y compartir. Carga la versión actual del resumen al abrir.
 - `src/services/`:
   - `api.ts` — cliente del backend: `hayBackend`, `peticion()` (añade el JWT de Supabase,
     timeout de 20 s, errores tipados `ErrorApi`) y una función por endpoint.

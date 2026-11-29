@@ -1,10 +1,12 @@
 import { supabase } from './supabaseClient';
 import { formatearFecha } from '../utils/formato';
+import { parsearResumenMarkdown } from '../utils/markdownActa';
 import type {
   ActaDetalle,
   ActaResumen,
   EstadoTranscripcion,
   FormatoArchivo,
+  OrigenResumen,
   PlantillaResumen,
   ReunionProgramada,
 } from '../types';
@@ -288,16 +290,48 @@ async function obtenerTranscripcionDetalle(reunionId: string): Promise<Transcrip
   return peticion<TranscripcionDetalleBackend>(`/api/transcripcion/${reunionId}`);
 }
 
+/** Una versión del resumen tal cual la devuelve el backend (`ResumenResponse`). */
+export interface VersionResumen {
+  resumenId: string;
+  /** Markdown. */
+  contenido: string;
+  plantilla: PlantillaResumen;
+  origen: OrigenResumen;
+  /** ISO; en una versión revisada, el momento de la revisión. */
+  generadoEn: string;
+}
+
 /**
- * Proyección para el detalle de una acta. `resumen` queda `null` a
- * propósito: por regla de negocio no se genera automáticamente, solo cuando
- * el usuario lo pide (ver `generarResumen`) — esta función solo trae lo que
- * ya existe de antemano (reunión + transcripción), nunca un resumen.
+ * Corresponde a `GET /api/resumen/{reunionId}`: la versión actual del
+ * resumen, o `null` si aún no se ha generado (el backend responde 204).
+ */
+export async function obtenerResumenActual(reunionId: string): Promise<VersionResumen | null> {
+  return (await peticion<VersionResumen | undefined>(`/api/resumen/${reunionId}`)) ?? null;
+}
+
+/**
+ * Corresponde a `POST /api/resumen/{reunionId}/revision` (ADR-010): guarda el
+ * acta revisada como versión nueva; la de la IA se conserva. Sin resumen
+ * previo responde `ESTADO_INVALIDO`.
+ */
+export async function revisarResumen(reunionId: string, contenido: string): Promise<VersionResumen> {
+  return peticion<VersionResumen>(`/api/resumen/${reunionId}/revision`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contenido }),
+  });
+}
+
+/**
+ * Proyección para el detalle de una acta: reunión, transcripción y la
+ * versión actual del resumen si ya existe. Nunca genera un resumen: por
+ * regla de negocio solo se crea cuando el usuario lo pide (`generarResumen`).
  */
 export async function obtenerActaDetalle(reunionId: string): Promise<ActaDetalle> {
-  const [reunion, transcripcion] = await Promise.all([
+  const [reunion, transcripcion, resumen] = await Promise.all([
     obtenerReunionPorId(reunionId),
     obtenerTranscripcionDetalle(reunionId),
+    obtenerResumenActual(reunionId),
   ]);
   return {
     id: reunion.id,
@@ -309,8 +343,10 @@ export async function obtenerActaDetalle(reunionId: string): Promise<ActaDetalle
     estadoTranscripcion: transcripcion.estado,
     intervenciones: [],
     textoTranscripcion: transcripcion.texto,
-    resumen: null,
-    plantillaResumen: null,
+    resumen: resumen ? parsearResumenMarkdown(resumen.contenido) : null,
+    resumenMarkdown: resumen?.contenido ?? null,
+    plantillaResumen: resumen?.plantilla ?? null,
+    resumenRevisadoEn: resumen?.origen === 'REVISADO' ? resumen.generadoEn : null,
   };
 }
 
@@ -327,8 +363,8 @@ export async function generarResumen(
   transcripcion: string,
   plantilla: PlantillaResumen,
   formato: FormatoArchivo,
-): Promise<{ resumenId: string; contenido: string }> {
-  return peticion<{ resumenId: string; contenido: string }>('/api/resumen', {
+): Promise<VersionResumen> {
+  return peticion<VersionResumen>('/api/resumen', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ reunionId, transcripcion, plantilla, formato }),

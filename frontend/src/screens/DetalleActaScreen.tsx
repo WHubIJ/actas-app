@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { View, Pressable, ScrollView, Animated, Easing, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AudioLines, ChevronLeft, Share2, Trash2, TriangleAlert } from 'lucide-react-native';
+import { AudioLines, ChevronLeft, PencilLine, RefreshCw, Share2, Trash2, TriangleAlert } from 'lucide-react-native';
 import type { RootStackParamList } from '../../App';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useBreakpoint } from '../../theme/useBreakpoint';
@@ -17,15 +17,16 @@ import { HojaCompartir } from '../components/HojaCompartir';
 import { SelectorPlantilla } from '../components/SelectorPlantilla';
 import { AccionesIA, CabeceraGenerado, LineasGenerando } from '../components/AccionesIA';
 import { DocumentoActa } from '../components/DocumentoActa';
+import { EditorActa } from '../components/EditorActa';
 import { PanelParticipantes } from '../components/PanelParticipantes';
 import { ProcesandoIA } from '../components/ProcesandoIA';
 import { buscarActa } from '../mocks/actas';
 import { useSeguimientoTranscripciones } from '../notificaciones/SeguimientoTranscripciones';
-import { obtenerActaDetalle, generarResumen, eliminarReunion, hayBackend, ErrorApi } from '../services/api';
+import { obtenerActaDetalle, generarResumen, revisarResumen, eliminarReunion, hayBackend, ErrorApi } from '../services/api';
 import { compartirActa, compartirEnlace, ErrorCompartir } from '../services/compartirService';
 import { useCuenta } from '../services/useCuenta';
 import { formatearMinutos } from '../utils/formato';
-import { parsearResumenMarkdown } from '../utils/markdownActa';
+import { aSeccionesEditables, componerMarkdownRevision, parsearResumenMarkdown, type SeccionEditable } from '../utils/markdownActa';
 import {
   ETIQUETA_PLANTILLA,
   accionesRegenerar,
@@ -52,6 +53,11 @@ const OPCIONES_ELIMINAR: ReadonlyArray<OpcionHoja<'eliminar' | 'cancelar'>> = [
   { id: 'cancelar', titulo: 'Cancelar' },
 ];
 
+const OPCIONES_REGENERAR: ReadonlyArray<OpcionHoja<'regenerar' | 'cancelar'>> = [
+  { id: 'regenerar', titulo: 'Volver a generar', icono: RefreshCw },
+  { id: 'cancelar', titulo: 'Cancelar' },
+];
+
 /** Columnas de lectura del kit: `ma-doc` (720) para el resumen y `ma-tx` (760) para la transcripción. */
 const ANCHO_LECTURA: Record<Pestana, number> = { resumen: 720, transcripcion: 760 };
 
@@ -75,6 +81,16 @@ export function DetalleActaScreen({ route, navigation }: Props) {
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
 
+  const [resumen, setResumen] = useState<SeccionResumen[] | null>(actaInicial?.resumen ?? null);
+  const [plantilla, setPlantilla] = useState<PlantillaResumen | null>(actaInicial?.plantillaResumen ?? null);
+  const [resumenMarkdown, setResumenMarkdown] = useState<string | null>(actaInicial?.resumenMarkdown ?? null);
+  const [revisadoEn, setRevisadoEn] = useState<string | null>(actaInicial?.resumenRevisadoEn ?? null);
+  const [revisando, setRevisando] = useState(false);
+  const [guardandoRevision, setGuardandoRevision] = useState(false);
+  const [errorRevision, setErrorRevision] = useState<string | null>(null);
+  // Plantilla pendiente de confirmar cuando regenerar dejaría el acta revisada como borrador.
+  const [regenerarPendiente, setRegenerarPendiente] = useState<PlantillaResumen | null>(null);
+
   // `versionTerminadas` sube cuando el sondeo global ve terminar alguna
   // transcripción: si era esta, la recarga trae el texto ya listo.
   useEffect(() => {
@@ -84,6 +100,13 @@ export function DetalleActaScreen({ route, navigation }: Props) {
       .then((detalle) => {
         if (cancelado) return;
         setActa(detalle);
+        // El resumen vive en estado propio (se genera y se revisa aquí), así
+        // que al cargar se toma del backend: si no, un acta reabierta saldría
+        // "sin resumen" aunque ya lo tuviera.
+        setResumen(detalle.resumen);
+        setResumenMarkdown(detalle.resumenMarkdown);
+        setPlantilla(detalle.plantillaResumen);
+        setRevisadoEn(detalle.resumenRevisadoEn);
         setErrorCarga(null);
       })
       .catch((err) => {
@@ -104,8 +127,6 @@ export function DetalleActaScreen({ route, navigation }: Props) {
   }, [acta, seguir, observar]);
 
   const [pestana, setPestana] = useState<Pestana>('resumen');
-  const [resumen, setResumen] = useState<SeccionResumen[] | null>(actaInicial?.resumen ?? null);
-  const [plantilla, setPlantilla] = useState<PlantillaResumen | null>(actaInicial?.plantillaResumen ?? null);
   const [plantillaElegida, setPlantillaElegida] = useState<PlantillaResumen>('ACTA_FORMAL');
   // La plantilla que se está generando, para nombrarla mientras tanto.
   const [generando, setGenerando] = useState<PlantillaResumen | null>(null);
@@ -219,7 +240,9 @@ export function DetalleActaScreen({ route, navigation }: Props) {
         // Sin backend, mismo patrón que el resto de la app: simulación local.
         setTimeout(() => {
           setResumen(RESUMEN_GENERADO);
+          setResumenMarkdown(null);
           setPlantilla(elegida);
+          setRevisadoEn(null);
           setGenerando(null);
         }, MS_GENERACION);
         return;
@@ -232,7 +255,10 @@ export function DetalleActaScreen({ route, navigation }: Props) {
         // contenido a PDF/Word al descargarlo, sin generarlo de nuevo.
         const { contenido } = await generarResumen(actaId, acta.textoTranscripcion ?? '', elegida, 'MARKDOWN');
         setResumen(parsearResumenMarkdown(contenido));
+        setResumenMarkdown(contenido);
         setPlantilla(elegida);
+        // Una versión nueva de la IA es la actual: el acta vuelve a ser un borrador.
+        setRevisadoEn(null);
       } catch (error) {
         setErrorResumen(error instanceof ErrorApi ? error.message : 'No se pudo generar el resumen.');
       } finally {
@@ -241,6 +267,69 @@ export function DetalleActaScreen({ route, navigation }: Props) {
     },
     [acta, actaId],
   );
+
+  /** Regenerar un acta ya revisada la devuelve a borrador: se confirma antes. */
+  const pedirGenerar = useCallback(
+    (elegida: PlantillaResumen) => {
+      if (revisadoEn) setRegenerarPendiente(elegida);
+      else generar(elegida);
+    },
+    [revisadoEn, generar],
+  );
+
+  const confirmarRegenerar = useCallback(
+    (opcion: 'regenerar' | 'cancelar') => {
+      const elegida = regenerarPendiente;
+      setRegenerarPendiente(null);
+      if (opcion === 'regenerar' && elegida) generar(elegida);
+    },
+    [regenerarPendiente, generar],
+  );
+
+  /** Guarda `markdown` como versión revisada (ADR-010). */
+  const guardarRevision = useCallback(
+    async (markdown: string) => {
+      setErrorRevision(null);
+      if (!hayBackend) {
+        // Sin backend, la revisión solo vive en memoria, como la generación simulada.
+        setResumen(parsearResumenMarkdown(markdown));
+        setResumenMarkdown(markdown);
+        setRevisadoEn(new Date().toISOString());
+        setRevisando(false);
+        return;
+      }
+      setGuardandoRevision(true);
+      try {
+        const version = await revisarResumen(actaId, markdown);
+        setResumen(parsearResumenMarkdown(version.contenido));
+        setResumenMarkdown(version.contenido);
+        setRevisadoEn(version.generadoEn);
+        setRevisando(false);
+      } catch (error) {
+        setErrorRevision(error instanceof ErrorApi ? error.message : 'No se pudo guardar la revisión. Inténtalo de nuevo.');
+      } finally {
+        setGuardandoRevision(false);
+      }
+    },
+    [actaId],
+  );
+
+  const guardarEdicion = useCallback(
+    (secciones: SeccionEditable[]) => guardarRevision(componerMarkdownRevision(secciones)),
+    [guardarRevision],
+  );
+
+  // Dar por revisada sin cambios envía el Markdown tal cual, sin recomponerlo:
+  // recomponer perdería el formato en línea. Solo los mocks no lo tienen.
+  const darPorRevisada = useCallback(() => {
+    if (resumenMarkdown) guardarRevision(resumenMarkdown);
+    else if (resumen) guardarEdicion(aSeccionesEditables(resumen));
+  }, [resumenMarkdown, resumen, guardarRevision, guardarEdicion]);
+
+  const cancelarRevision = useCallback(() => {
+    setRevisando(false);
+    setErrorRevision(null);
+  }, []);
 
   // En móvil la lista se llama "Mis actas" (pestaña Inicio) y Reuniones no está
   // en la barra inferior; en escritorio se llega desde la tabla de Reuniones.
@@ -412,9 +501,24 @@ export function DetalleActaScreen({ route, navigation }: Props) {
           generando={vista.generando}
           error={errorResumen}
           onCerrarError={() => setErrorResumen(null)}
-          onGenerar={generar}
+          onGenerar={pedirGenerar}
           amplio={!movil}
           organizacion={cuenta?.organizacionNombre ?? null}
+          revisadoEn={revisadoEn}
+          onRevisar={() => setRevisando(true)}
+          editor={
+            revisando && resumen ? (
+              <EditorActa
+                secciones={resumen}
+                guardando={guardandoRevision}
+                error={errorRevision}
+                onCerrarError={() => setErrorRevision(null)}
+                onGuardar={guardarEdicion}
+                onDarPorRevisada={darPorRevisada}
+                onCancelar={cancelarRevision}
+              />
+            ) : null
+          }
         />
       ) : (
         <PanelTranscripcion acta={acta} />
@@ -452,6 +556,14 @@ export function DetalleActaScreen({ route, navigation }: Props) {
         opciones={OPCIONES_ELIMINAR}
         onSeleccionar={eliminar}
         onCerrar={() => setHojaEliminar(false)}
+      />
+      <HojaOpciones
+        visible={regenerarPendiente !== null}
+        titulo="¿Volver a generar el acta?"
+        descripcion="El acta ya está revisada. La versión revisada se guarda, pero la nueva de la IA pasará a ser la actual y tendrás que revisarla otra vez."
+        opciones={OPCIONES_REGENERAR}
+        onSeleccionar={confirmarRegenerar}
+        onCerrar={() => setRegenerarPendiente(null)}
       />
     </>
   );
@@ -582,6 +694,9 @@ function PanelResumen({
   onGenerar,
   amplio,
   organizacion,
+  revisadoEn,
+  onRevisar,
+  editor,
 }: {
   acta: ActaDetalle;
   resumen: SeccionResumen[] | null;
@@ -594,6 +709,10 @@ function PanelResumen({
   onGenerar: (plantilla: PlantillaResumen) => void;
   amplio: boolean;
   organizacion: string | null;
+  revisadoEn: string | null;
+  onRevisar: () => void;
+  /** El editor de la revisión, si está abierto: sustituye al documento. */
+  editor: ReactNode;
 }) {
   const t = useTheme();
   const aviso = error && <Aviso tono="error" mensaje={error} onCerrar={onCerrarError} />;
@@ -620,14 +739,27 @@ function PanelResumen({
     );
   }
 
+  if (editor) return editor;
+
   return (
     <View style={{ gap: t.spacing[4] }}>
       {aviso}
-      <AccionesIA acciones={accionesRegenerar(plantilla)} onElegir={onGenerar} disabled={generando !== null} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: t.spacing[3] }}>
+        <AccionesIA acciones={accionesRegenerar(plantilla)} onElegir={onGenerar} disabled={generando !== null} />
+        {!lineas && (
+          <Button
+            label={revisadoEn ? 'Editar acta' : 'Revisar acta'}
+            variant="secondary"
+            size="md"
+            icon={(c) => <PencilLine size={t.size.iconSm} color={c} strokeWidth={1.6} />}
+            onPress={onRevisar}
+          />
+        )}
+      </View>
 
       {lineas ||
         (plantilla === 'ACTA_FORMAL' ? (
-          <DocumentoActa acta={acta} secciones={resumen} organizacion={organizacion} amplio={amplio} />
+          <DocumentoActa acta={acta} secciones={resumen} organizacion={organizacion} amplio={amplio} revisadoEn={revisadoEn} />
         ) : (
           <View
             style={{
@@ -639,7 +771,10 @@ function PanelResumen({
               borderColor: t.colors.border,
             }}
           >
-            <CabeceraGenerado texto={plantilla ? `Resumen generado · ${ETIQUETA_PLANTILLA[plantilla]}` : 'Resumen generado'} />
+            <CabeceraGenerado
+              texto={plantilla ? `Resumen generado · ${ETIQUETA_PLANTILLA[plantilla]}` : 'Resumen generado'}
+              revisadoEn={revisadoEn}
+            />
             {resumen.map((seccion) => (
               <TarjetaSeccionResumen key={seccion.id} seccion={seccion} enmarcada={false} />
             ))}

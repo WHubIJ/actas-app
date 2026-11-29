@@ -2,13 +2,13 @@ import { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { Text, AIMark } from '../../components/ui';
-import type { AccionPlantilla } from '../utils/detalleActa';
+import { etiquetaRevision, type AccionPlantilla } from '../utils/detalleActa';
 import type { PlantillaResumen } from '../types';
 
 /**
  * Acciones de IA sobre el resumen (`ma-smart`, `AIActions.html`). Cada una
- * vuelve a pedir el resumen con otra plantilla: es la única "regeneración"
- * que existe hoy, así que no hay Aceptar ni Editar.
+ * vuelve a pedir el resumen con otra plantilla. Revisar el texto es una
+ * acción aparte (ADR-010), no una de estas.
  */
 export function AccionesIA({
   acciones,
@@ -56,8 +56,8 @@ export function AccionesIA({
   );
 }
 
-/** Cabecera de lo generado (`ma-generated-head`): marca de IA y recordatorio de que es un borrador. */
-export function CabeceraGenerado({ texto }: { texto: string }) {
+/** Cabecera de lo generado (`ma-generated-head`): marca de IA y si es un borrador o ya está revisado (ADR-010). */
+export function CabeceraGenerado({ texto, revisadoEn }: { texto: string; revisadoEn: string | null }) {
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing[2] }}>
@@ -66,8 +66,8 @@ export function CabeceraGenerado({ texto }: { texto: string }) {
         {texto}
       </Text>
       <View style={{ flex: 1 }} />
-      <Text variant="metadata" color="text3">
-        Borrador · revísalo
+      <Text variant="metadata" color={revisadoEn ? 'success' : 'text3'}>
+        {etiquetaRevision(revisadoEn, true)}
       </Text>
     </View>
   );

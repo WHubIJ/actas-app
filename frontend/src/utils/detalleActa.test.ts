@@ -1,6 +1,7 @@
 import {
   accionesRegenerar,
   etiquetaBotonCompartir,
+  etiquetaRevision,
   metadatosDetalle,
   opcionesCompartir,
   partirEnTurnos,
@@ -91,5 +92,18 @@ describe('etiquetaBotonCompartir', () => {
 
   it('cambia a crear el enlace cuando se pide como enlace', () => {
     expect(etiquetaBotonCompartir('PDF', true)).toBe('Crear enlace de 24 h');
+  });
+});
+
+describe('etiquetaRevision', () => {
+  it('el borrador de la IA pide revisarlo', () => {
+    expect(etiquetaRevision(null)).toBe('Borrador generado · revísalo');
+    expect(etiquetaRevision(null, true)).toBe('Borrador · revísalo');
+  });
+
+  it('la versión revisada dice cuándo, en el día local', () => {
+    // Mediodía UTC: el mismo día en cualquier zona horaria razonable.
+    expect(etiquetaRevision('2026-11-29T12:00:00Z')).toBe('Revisada el 29 noviembre 2026');
+    expect(etiquetaRevision('2026-11-29T12:00:00Z', true)).toBe('Revisada · 29 noviembre 2026');
   });
 });

@@ -96,7 +96,9 @@ clips están en COMPLETADA.
 ## Resumen (`resumen`)
 
 Un resumen generado a petición del usuario (tabla `resumen`, V8). Cada generación es una
-fila nueva; no se sobrescribe.
+fila nueva; no se sobrescribe. Revisar el acta tampoco: guarda otra versión (V15, ADR-010).
+La versión actual es la última; el acta está **revisada** si esa última es `REVISADO` y es
+un **borrador** si es `IA`.
 
 - `reunionId`
 - `plantilla`: ACTA_FORMAL | RESUMEN_EJECUTIVO | LISTA_ACUERDOS (hoy el backend solo
@@ -104,7 +106,9 @@ fila nueva; no se sobrescribe.
 - `formato`: PDF | WORD | MARKDOWN. Lo que se persiste es siempre MARKDOWN; PDF y Word
   se convierten al vuelo al descargar (`GET /api/reuniones/{id}/archivos`)
 - `contenido` — bytes del documento, guardados en la propia base de datos
-- `generadoEn`
+- `generadoEn` — en una versión revisada, el momento de la revisión
+- `origen`: IA | REVISADO (V15) — quién escribió esta versión
+- `revisadoPor` — id del usuario que la revisó; solo en las `REVISADO`
 
 La transcripción solo se entregará en PDF; esa descarga está pendiente de implementar.
 
@@ -130,6 +134,9 @@ se protege con un token aleatorio y su caducidad, no con JWT.
 - Máximo 3 intentos de transcripción por clip antes de marcarlo como FALLIDA
 - El resumen se genera solo cuando el usuario lo pide explícitamente, nunca automáticamente
 - Los resúmenes generados se conservan todos, no se sobrescriben
+- Revisar el acta guarda una versión nueva (`REVISADO`) sobre la actual; solo se revisa un
+  resumen que ya existe y el texto no puede quedar vacío. Regenerar con IA después
+  devuelve el acta a borrador sin borrar la revisada (ADR-010)
 - Todo endpoint con un `reunionId` verifica que la reunión pertenece a la organización
   del usuario autenticado
 - El audio sube directo a Supabase Storage; sus políticas RLS (V12) solo dejan operar a

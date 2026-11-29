@@ -6,12 +6,14 @@ import com.actasapp.backend.resumen.domain.PlantillaResumen;
 import com.actasapp.backend.resumen.domain.Resumen;
 import com.actasapp.backend.resumen.puertos.entrada.GenerarResumenUseCase;
 import com.actasapp.backend.resumen.puertos.entrada.ObtenerResumenUseCase;
+import com.actasapp.backend.resumen.puertos.entrada.RevisarResumenUseCase;
 import com.actasapp.backend.resumen.puertos.salida.GenerarTextoResumenPuerto;
 import com.actasapp.backend.resumen.puertos.salida.GeneradorDocumentoPuerto;
 import com.actasapp.backend.resumen.puertos.salida.ResumenRepositorioPuerto;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -24,7 +26,7 @@ import java.util.UUID;
  * reacción en segundo plano a un evento.
  */
 @Service
-public class GestorResumenService implements GenerarResumenUseCase, ObtenerResumenUseCase {
+public class GestorResumenService implements GenerarResumenUseCase, ObtenerResumenUseCase, RevisarResumenUseCase {
 
     private final GenerarTextoResumenPuerto generadorTexto;
     private final GeneradorDocumentoPuerto generadorDocumento;
@@ -49,6 +51,17 @@ public class GestorResumenService implements GenerarResumenUseCase, ObtenerResum
         byte[] contenido = generadorDocumento.generar(texto, formato);
         Resumen resumen = new Resumen(UUID.randomUUID(), reunionId, plantilla, formato, contenido);
         return resumenRepositorio.guardar(resumen);
+    }
+
+    @Override
+    public Resumen revisar(UUID reunionId, String contenido, UUID usuarioId) {
+        Resumen anterior = buscarActual(reunionId).orElse(null);
+        return resumenRepositorio.guardar(Resumen.revisar(anterior, UUID.randomUUID(), contenido, usuarioId));
+    }
+
+    @Override
+    public Optional<Resumen> buscarActual(UUID reunionId) {
+        return resumenRepositorio.buscarUltimoPorReunionIdYFormato(reunionId, FormatoArchivo.MARKDOWN);
     }
 
     @Override

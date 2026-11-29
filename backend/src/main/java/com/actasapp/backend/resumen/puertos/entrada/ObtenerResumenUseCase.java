@@ -3,6 +3,7 @@ package com.actasapp.backend.resumen.puertos.entrada;
 import com.actasapp.backend.resumen.domain.FormatoArchivo;
 import com.actasapp.backend.resumen.domain.Resumen;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -11,6 +12,13 @@ import java.util.UUID;
  * (lo usa ArchivosController en shared/ para servir la descarga).
  */
 public interface ObtenerResumenUseCase {
+
+    /**
+     * La versión actual del resumen (la última en Markdown, generada o
+     * revisada). Vacío si todavía no se ha generado ninguno: no es un error,
+     * el resumen solo existe cuando el usuario lo pide.
+     */
+    Optional<Resumen> buscarActual(UUID reunionId);
 
     /** El más reciente para esa reunión en ese formato. Lanza si no hay ninguno generado todavía. */
     Resumen obtenerUltimoPorReunionId(UUID reunionId, FormatoArchivo formato);
