@@ -7,7 +7,7 @@ import { Hoja } from './Hoja';
 import { ListaParticipantes } from './ListaParticipantes';
 import { CampoParticipante } from './CampoParticipante';
 import { ErrorApi, type DatosReunionProgramada } from '../services/api';
-import { esFechaPasada, formatearFechaEntrada, parsearFechaEntrada, parsearHoraEntrada } from '../utils/calendario';
+import { enmascararFechaEntrada, enmascararHoraEntrada, esFechaPasada, formatearFechaEntrada, parsearFechaEntrada, parsearHoraEntrada } from '../utils/calendario';
 import type { ReunionProgramada } from '../types';
 
 interface Props {
@@ -27,7 +27,8 @@ const FRACCION_ALTO_MAXIMO = 0.72;
 
 /**
  * Formulario de convocatoria (ADR-008): título, fecha, hora, lugar y
- * participantes. Fecha y hora se escriben a mano (`dd/mm/aaaa`, `hh:mm`): la
+ * participantes. Fecha y hora se escriben a mano (`dd/mm/aaaa`, `hh:mm`, con
+ * máscara): la
  * fecha ya viene del día elegido en el calendario, y un selector propio no
  * aportaría más que validar bien lo escrito.
  *
@@ -67,12 +68,12 @@ function Formulario({ reunion, fechaIsoInicial, hoyIso, nombreUsuario, onGuardar
   // El error de un campo se refiere a lo que había escrito al pulsar Guardar:
   // en cuanto se corrige deja de ser cierto, así que se quita al escribir.
   const cambiarFecha = useCallback((valor: string) => {
-    setFecha(valor);
+    setFecha((anterior) => enmascararFechaEntrada(valor, anterior));
     setErrorFecha(undefined);
   }, []);
 
   const cambiarHora = useCallback((valor: string) => {
-    setHora(valor);
+    setHora((anterior) => enmascararHoraEntrada(valor, anterior));
     setErrorHora(undefined);
   }, []);
 
@@ -138,7 +139,7 @@ function Formulario({ reunion, fechaIsoInicial, hoyIso, nombreUsuario, onGuardar
               onChangeText={cambiarFecha}
               placeholder="dd/mm/aaaa"
               error={errorFecha}
-              keyboardType="numbers-and-punctuation"
+              keyboardType="number-pad"
               autoCorrect={false}
               // Viene rellenada con el día elegido: al entrar se selecciona entera
               // para que escribir la sustituya en vez de añadirse detrás.
@@ -153,7 +154,8 @@ function Formulario({ reunion, fechaIsoInicial, hoyIso, nombreUsuario, onGuardar
               onChangeText={cambiarHora}
               placeholder="hh:mm"
               error={errorHora}
-              keyboardType="numbers-and-punctuation"
+              // Los dos puntos los pone la máscara: basta el teclado numérico.
+              keyboardType="number-pad"
               autoCorrect={false}
               selectTextOnFocus
               maxLength={5}
