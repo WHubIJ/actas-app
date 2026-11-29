@@ -102,3 +102,34 @@ export function parsearResumenMarkdown(markdown: string): SeccionResumen[] {
       puntos: seccion.puntos,
     }));
 }
+
+/** Una sección mientras se edita: los puntos van en un solo texto, uno por línea. */
+export interface SeccionEditable {
+  titulo: string;
+  texto: string;
+}
+
+export function aSeccionesEditables(secciones: ReadonlyArray<SeccionResumen>): SeccionEditable[] {
+  return secciones.map((seccion) => ({ titulo: seccion.titulo, texto: seccion.puntos.join('\n') }));
+}
+
+/**
+ * Camino inverso de `parsearResumenMarkdown` para guardar el acta revisada
+ * (ADR-010): `## título` y un bullet por línea no vacía. Se descartan las
+ * secciones que se quedan sin puntos, igual que al parsear, y una sección sin
+ * título conserva sus puntos bajo "Resumen". Se pierde el formato en línea
+ * que hubiera puesto la IA (negritas), coste asumido en el ADR.
+ */
+export function componerMarkdownRevision(secciones: ReadonlyArray<SeccionEditable>): string {
+  return secciones
+    .map((seccion) => ({
+      titulo: seccion.titulo.trim() || TITULO_SECCION_INICIAL,
+      puntos: seccion.texto
+        .split('\n')
+        .map((linea) => linea.trim().replace(/^[-*•]\s+/, ''))
+        .filter(Boolean),
+    }))
+    .filter((seccion) => seccion.puntos.length > 0)
+    .map((seccion) => [`## ${seccion.titulo}`, '', ...seccion.puntos.map((punto) => `- ${punto}`)].join('\n'))
+    .join('\n\n');
+}

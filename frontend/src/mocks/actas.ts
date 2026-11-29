@@ -22,6 +22,8 @@ export const ACTAS_EJEMPLO: ActaDetalle[] = [
     estadoTranscripcion: 'COMPLETADA',
     textoTranscripcion: null,
     plantillaResumen: 'ACTA_FORMAL',
+    resumenRevisadoEn: null,
+    resumenMarkdown: null,
     resumen: [
       {
         id: 'acuerdos',
@@ -98,6 +100,8 @@ export const ACTAS_EJEMPLO: ActaDetalle[] = [
     estadoTranscripcion: 'COMPLETADA',
     textoTranscripcion: null,
     plantillaResumen: null,
+    resumenRevisadoEn: null,
+    resumenMarkdown: null,
     resumen: null,
     intervenciones: [
       {
@@ -133,6 +137,8 @@ export const ACTAS_EJEMPLO: ActaDetalle[] = [
     estadoTranscripcion: 'EN_PROCESO',
     textoTranscripcion: null,
     plantillaResumen: null,
+    resumenRevisadoEn: null,
+    resumenMarkdown: null,
     resumen: null,
     intervenciones: [],
   },
@@ -146,6 +152,8 @@ export const ACTAS_EJEMPLO: ActaDetalle[] = [
     estadoTranscripcion: 'FALLIDA',
     textoTranscripcion: null,
     plantillaResumen: null,
+    resumenRevisadoEn: null,
+    resumenMarkdown: null,
     resumen: null,
     intervenciones: [],
   },

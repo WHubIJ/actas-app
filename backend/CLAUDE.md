@@ -87,7 +87,7 @@ como `listar()`) **debe** llamar a `VerificarAccesoReunion.verificar(reunionId, 
 (`shared/identidad`) antes de leer, escribir o generar nada — sin eso, cualquier cuenta
 autenticada podía leer o modificar una reunión de otra organización solo con su UUID
 (IDOR). Ya lo hacen `GrabacionController.detalle`, `GrabacionController.registrarClip`,
-`GrabacionController.finalizar`, `ResumenController.generar`,
+`GrabacionController.finalizar`, `ResumenController.generar`, `ResumenController.actual`, `ResumenController.revisar`,
 `GrabacionController.reprogramar`, `TranscripcionController.detalle`, `ArchivosController.descargar`,
 `ArchivosController.generarEnlace` y `EliminarReunionController.eliminar`. `registrarClip` y
 `finalizar` no lo hacían hasta el fix del 2026-10-20 (ver `GrabacionControllerTest`):
@@ -238,7 +238,7 @@ excepción documentada arriba) bajo `/api/reuniones`:
 
 `ResumenController` bajo `/api/resumen`:
 
-- `POST /api/resumen` → `{resumenId, contenido}` — genera el resumen a partir
+- `POST /api/resumen` → `{resumenId, contenido, plantilla, origen, generadoEn}` — genera el resumen a partir
   de `reunionId`, `transcripcion` (el frontend la pasa directo porque los
   módulos no se llaman entre sí), `plantilla` (acepta las 3: `RESUMEN_EJECUTIVO`,
   `ACTA_FORMAL`, `LISTA_ACUERDOS`) y `formato`. La cabecera de la reunión (título,
@@ -250,6 +250,13 @@ excepción documentada arriba) bajo `/api/reuniones`:
   propósito (400). PDF/WORD se obtienen al descargar con
   `GET /api/reuniones/{reunionId}/archivos` (`ArchivosController`), que convierte
   ese Markdown al vuelo con `GeneradorDocumentoAdapter`
+- `GET /api/resumen/{reunionId}` → la versión actual (misma forma que arriba) o
+  `204` sin cuerpo si aún no hay resumen: es un estado normal, no un error (ADR-010)
+- `POST /api/resumen/{reunionId}/revision` → body `{contenido}` (Markdown); guarda el
+  acta revisada como versión nueva con `origen=REVISADO` y el autor sacado del JWT, y
+  la devuelve con la misma forma. La versión de la IA se conserva. Sin resumen previo,
+  409 `ESTADO_INVALIDO`; vacío o de más de 100 000 caracteres, 400 `SOLICITUD_INVALIDA`.
+  Descargar y compartir sirven después la revisada, porque es la última en MARKDOWN
 
 `CompartirController` bajo `/api/compartir`:
 

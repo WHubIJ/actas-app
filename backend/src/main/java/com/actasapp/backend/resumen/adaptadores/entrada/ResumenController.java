@@ -5,16 +5,23 @@ import com.actasapp.backend.resumen.domain.DatosReunion;
 import com.actasapp.backend.resumen.domain.FormatoArchivo;
 import com.actasapp.backend.resumen.domain.PlantillaResumen;
 import com.actasapp.backend.resumen.domain.Resumen;
+import com.actasapp.backend.resumen.domain.OrigenResumen;
 import com.actasapp.backend.resumen.puertos.entrada.GenerarResumenUseCase;
+import com.actasapp.backend.resumen.puertos.entrada.ObtenerResumenUseCase;
+import com.actasapp.backend.resumen.puertos.entrada.RevisarResumenUseCase;
 import com.actasapp.backend.shared.identidad.VerificarAccesoReunion;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -30,17 +37,34 @@ import java.util.UUID;
 public class ResumenController {
 
     private final GenerarResumenUseCase generarResumen;
+    private final ObtenerResumenUseCase obtenerResumen;
+    private final RevisarResumenUseCase revisarResumen;
     private final VerificarAccesoReunion verificarAcceso;
 
-    public ResumenController(GenerarResumenUseCase generarResumen, VerificarAccesoReunion verificarAcceso) {
+    public ResumenController(GenerarResumenUseCase generarResumen, ObtenerResumenUseCase obtenerResumen,
+                             RevisarResumenUseCase revisarResumen, VerificarAccesoReunion verificarAcceso) {
         this.generarResumen = generarResumen;
+        this.obtenerResumen = obtenerResumen;
+        this.revisarResumen = revisarResumen;
         this.verificarAcceso = verificarAcceso;
     }
 
     public record GenerarResumenRequest(UUID reunionId, String transcripcion, PlantillaResumen plantilla, FormatoArchivo formato) {}
 
-    /** `contenido` como texto: hoy el único formato real es MARKDOWN (UTF-8); PDF/WORD quedan pendientes. */
-    public record ResumenResponse(UUID resumenId, String contenido) {}
+    public record RevisarResumenRequest(String contenido) {}
+
+    /**
+     * Una versión del resumen. `contenido` como texto: se persiste siempre en
+     * MARKDOWN (UTF-8). `origen` dice si es el borrador de la IA o el acta ya
+     * revisada (ADR-010); no se expone quién la revisó hasta que la UI lo use.
+     */
+    public record ResumenResponse(UUID resumenId, String contenido, PlantillaResumen plantilla,
+                                  OrigenResumen origen, Instant generadoEn) {
+        static ResumenResponse de(Resumen resumen) {
+            return new ResumenResponse(resumen.getId(), new String(resumen.getContenido(), StandardCharsets.UTF_8),
+                    resumen.getPlantilla(), resumen.getOrigen(), resumen.getGeneradoEn());
+        }
+    }
 
     @PostMapping
     public ResumenResponse generar(@RequestBody GenerarResumenRequest req, @AuthenticationPrincipal Jwt jwt) {
@@ -55,7 +79,25 @@ public class ResumenController {
         }
         Resumen resumen = generarResumen.generarResumen(
                 req.reunionId(), req.transcripcion(), aDatosReunion(reunion), req.plantilla(), req.formato());
-        return new ResumenResponse(resumen.getId(), new String(resumen.getContenido(), StandardCharsets.UTF_8));
+        return ResumenResponse.de(resumen);
+    }
+
+    /** Versión actual del resumen; `204` si aún no se ha generado ninguno, que es un estado normal y no un error. */
+    @GetMapping("/{reunionId}")
+    public ResponseEntity<ResumenResponse> actual(@PathVariable UUID reunionId, @AuthenticationPrincipal Jwt jwt) {
+        verificarAcceso.verificar(reunionId, UUID.fromString(jwt.getSubject()));
+        return obtenerResumen.buscarActual(reunionId)
+                .map(resumen -> ResponseEntity.ok(ResumenResponse.de(resumen)))
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    /** Guarda el acta revisada como versión nueva. El autor sale del JWT, nunca del body. */
+    @PostMapping("/{reunionId}/revision")
+    public ResumenResponse revisar(@PathVariable UUID reunionId, @RequestBody RevisarResumenRequest req,
+                                   @AuthenticationPrincipal Jwt jwt) {
+        UUID usuarioId = UUID.fromString(jwt.getSubject());
+        verificarAcceso.verificar(reunionId, usuarioId);
+        return ResumenResponse.de(revisarResumen.revisar(reunionId, req.contenido(), usuarioId));
     }
 
     /**

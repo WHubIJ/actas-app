@@ -107,6 +107,8 @@ const acta: ActaDetalle = {
   textoTranscripcion: 'texto',
   resumen: [{ id: 'a', titulo: 'Acuerdos', puntos: ['uno'] }],
   plantillaResumen: null,
+  resumenRevisadoEn: null,
+  resumenMarkdown: null,
 };
 
 const crearEnlace = crearEnlaceCompartir as jest.Mock;

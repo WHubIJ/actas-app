@@ -131,6 +131,7 @@ Reglas de negocio clave:
 - Los clips se transcriben secuencialmente por su campo `orden`
 - Los textos de varios clips se combinan **con IA**, no por concatenación simple
 - El resumen se genera solo cuando el usuario lo pide, **nunca automáticamente**
+- Revisar el acta guarda una versión nueva y no sobrescribe la de la IA (ADR-010)
 - Máximo 3 intentos de transcripción antes de marcar `FALLIDA`
 - Los archivos generados se conservan todos, no se sobrescriben
 - El enlace hosted de compartir expira a las 24h
@@ -150,6 +151,7 @@ Las decisiones técnicas se documentan en `docs/ADRs/`.
 - **ADR-007**: Aviso de transcripción terminada solo en el frontend, sin push remoto (sustituye FCM de la tabla de stack)
 - **ADR-008**: Reuniones programadas (hora y lugar opcionales, estado derivado) y la pestaña Reuniones con el calendario como vista principal
 - **ADR-009**: Build nativo de Android en local (APK release autónomo, `android/` generado y sin versionar), además de Expo Go
+- **ADR-010**: Revisión del acta: editar o dar por buena la versión de la IA guarda una versión nueva (`origen` IA/REVISADO), sin sobrescribir; el estado borrador/revisada se deriva de la última
 
 **Directiva del Asistente de IA:** al discutir arquitectura o tomar decisiones técnicas,
 siempre haz referencia a los ADRs relevantes. Si se toma una nueva decisión arquitectónica

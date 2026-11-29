@@ -1,4 +1,4 @@
-import { componerMarkdownResumen, nombreArchivoActa, parsearResumenMarkdown } from './markdownActa';
+import { componerMarkdownResumen, nombreArchivoActa, parsearResumenMarkdown, aSeccionesEditables, componerMarkdownRevision } from './markdownActa';
 import type { ActaDetalle } from '../types';
 
 describe('nombreArchivoActa', () => {
@@ -31,6 +31,8 @@ describe('componerMarkdownResumen', () => {
     textoTranscripcion: null,
     resumen: null,
     plantillaResumen: null,
+    resumenRevisadoEn: null,
+    resumenMarkdown: null,
   };
 
   it('incluye la cabecera con fecha, duración y participantes', () => {
@@ -215,5 +217,28 @@ describe('parsearResumenMarkdown', () => {
     it('devuelve una lista vacía con texto vacío', () => {
       expect(parsearResumenMarkdown('')).toEqual([]);
     });
+  });
+});
+
+describe('componerMarkdownRevision', () => {
+  it('vuelve a dar las mismas secciones al parsearlo (ida y vuelta)', () => {
+    const secciones = parsearResumenMarkdown('# Junta\n\nFecha: 29 nov\n\n## Acuerdos\n\n- Aprobar cuentas\n- Subir cuota\n\n## Pendientes\n\nRevisar el local.');
+
+    const vuelta = parsearResumenMarkdown(componerMarkdownRevision(aSeccionesEditables(secciones)));
+
+    expect(vuelta.map(({ titulo, puntos }) => ({ titulo, puntos }))).toEqual(secciones.map(({ titulo, puntos }) => ({ titulo, puntos })));
+  });
+
+  it('un punto por línea, sin líneas vacías ni viñetas escritas a mano', () => {
+    const markdown = componerMarkdownRevision([{ titulo: ' Acuerdos ', texto: 'Uno\n\n- Dos\n  • Tres  ' }]);
+    expect(markdown).toBe('## Acuerdos\n\n- Uno\n- Dos\n- Tres');
+  });
+
+  it('descarta secciones vacías y titula las que no tienen título', () => {
+    const markdown = componerMarkdownRevision([
+      { titulo: 'Vacía', texto: '  \n ' },
+      { titulo: '', texto: 'Algo' },
+    ]);
+    expect(markdown).toBe('## Resumen\n\n- Algo');
   });
 });

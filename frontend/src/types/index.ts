@@ -77,6 +77,9 @@ export interface IntervencionTranscripcion {
   texto: string;
 }
 
+/** Quién escribió una versión del resumen: espejo de `OrigenResumen` del backend (ADR-010). */
+export type OrigenResumen = 'IA' | 'REVISADO';
+
 /** Bloque del resumen generado: un encabezado y sus puntos. */
 export interface SeccionResumen {
   id: string;
@@ -103,5 +106,17 @@ export interface ActaDetalle extends ActaResumen {
    */
   textoTranscripcion: string | null;
   resumen: SeccionResumen[] | null;
+  /**
+   * El Markdown de la versión actual tal cual, para "dar por revisada" sin
+   * recomponerlo (recomponer pierde el formato en línea). `null` sin resumen
+   * o en los mocks.
+   */
+  resumenMarkdown: string | null;
   plantillaResumen: PlantillaResumen | null;
+  /**
+   * Cuándo se revisó la versión actual del resumen (ISO), o `null` si es el
+   * borrador de la IA (o no hay resumen). El estado se deriva de la última
+   * versión, como en el backend (ADR-010): no hay un campo de estado aparte.
+   */
+  resumenRevisadoEn: string | null;
 }

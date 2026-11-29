@@ -1,6 +1,7 @@
 package com.actasapp.backend.resumen.adaptadores.salida.jpa;
 
 import com.actasapp.backend.resumen.domain.FormatoArchivo;
+import com.actasapp.backend.resumen.domain.OrigenResumen;
 import com.actasapp.backend.resumen.domain.PlantillaResumen;
 import jakarta.persistence.*;
 
@@ -35,16 +36,25 @@ public class ResumenJpaEntity {
     @Column(name = "generado_en", nullable = false)
     private Instant generadoEn;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private OrigenResumen origen;
+
+    @Column(name = "revisado_por")
+    private UUID revisadoPor;
+
     protected ResumenJpaEntity() {} // requerido por JPA
 
     public ResumenJpaEntity(UUID id, UUID reunionId, PlantillaResumen plantilla, FormatoArchivo formato,
-                             byte[] contenido, Instant generadoEn) {
+                             byte[] contenido, Instant generadoEn, OrigenResumen origen, UUID revisadoPor) {
         this.id = id;
         this.reunionId = reunionId;
         this.plantilla = plantilla;
         this.formato = formato;
         this.contenido = contenido;
         this.generadoEn = generadoEn;
+        this.origen = origen;
+        this.revisadoPor = revisadoPor;
     }
 
     public UUID getId() { return id; }
@@ -53,4 +63,6 @@ public class ResumenJpaEntity {
     public FormatoArchivo getFormato() { return formato; }
     public byte[] getContenido() { return contenido; }
     public Instant getGeneradoEn() { return generadoEn; }
+    public OrigenResumen getOrigen() { return origen; }
+    public UUID getRevisadoPor() { return revisadoPor; }
 }
