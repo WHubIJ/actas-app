@@ -26,6 +26,24 @@
         "cd frontend && EXPO_PUBLIC_SUPABASE_URL= EXPO_PUBLIC_SUPABASE_ANON_KEY= EXPO_PUBLIC_API_URL= npx expo start --web --port 8082"
       ],
       "port": 8082
+    },
+    {
+      "name": "backend-local",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd backend && CORS_ALLOWED_ORIGINS=http://localhost:8083 mvn spring-boot:run"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "frontend-backend-local",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd frontend && EXPO_PUBLIC_API_URL=http://localhost:8080 npx expo start --web --port 8083"
+      ],
+      "port": 8083
     }
   ]
 }
