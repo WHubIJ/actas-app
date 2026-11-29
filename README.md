@@ -154,8 +154,8 @@ MVP en desarrollo activo (Sprint 1) — no un producto terminado.
   diseño v2 en móvil y web, tema claro/oscuro y avisos configurables en Ajustes, y
   build nativo de Android con grabación en segundo plano (ADR-009).
 - **Pendiente:** aplicar los permisos por rol en el backend (el modelo de datos ya
-  los tiene, ADR-003), y las secciones Tareas y Equipos, que hoy muestran un vacío
-  honesto porque el dominio aún no las cubre. Probar la grabación con la pantalla
+  los tiene, ADR-003), y las secciones Tareas y Equipos, ocultas mientras el
+  dominio no las cubra. Probar la grabación con la pantalla
   bloqueada en un móvil real, subir el audio por fragmentos durante la reunión y el
   build de iOS (requiere EAS y Apple Developer).
 

@@ -19,8 +19,6 @@ import type { Session } from '@supabase/supabase-js';
 import { MisActasScreen } from './src/screens/MisActasScreen';
 import { ReunionesScreen } from './src/screens/ReunionesScreen';
 import { ActasScreen } from './src/screens/ActasScreen';
-import { TareasScreen } from './src/screens/TareasScreen';
-import { EquiposScreen } from './src/screens/EquiposScreen';
 import { MasScreen } from './src/screens/MasScreen';
 import { MiCuentaScreen } from './src/screens/MiCuentaScreen';
 import { NuevaGrabacionScreen } from './src/screens/NuevaGrabacionScreen';
@@ -47,15 +45,13 @@ import { SeguimientoTranscripciones } from './src/notificaciones/SeguimientoTran
 // el auto-hide nativo, que puede disparar antes de que monte el primer componente.
 SplashScreen.preventAutoHideAsync();
 
-/** Pestañas de la app. La barra inferior (móvil) muestra `Inicio`, `Reuniones`, `Tareas`
+/** Pestañas de la app. La barra inferior (móvil) muestra `Inicio`, `Reuniones`, `Actas`
     y `Mas`, que abre el resto; el `Sidebar` (tablet y escritorio) muestra todas menos
     `Mas`, que solo existe para el móvil. El FAB central NO es una pestaña. */
 export type TabParamList = {
   Inicio: undefined;
   Reuniones: undefined;
   Actas: undefined;
-  Tareas: undefined;
-  Equipos: undefined;
   Cuenta: undefined;
   Mas: undefined;
 };
@@ -132,8 +128,9 @@ function Pestanas() {
         <Tab.Screen name="Inicio" component={MisActasScreen} options={{ title: 'Inicio' }} />
         <Tab.Screen name="Reuniones" component={ReunionesScreen} options={{ title: 'Reuniones' }} />
         <Tab.Screen name="Actas" component={ActasScreen} options={{ title: 'Actas' }} />
-        <Tab.Screen name="Tareas" component={TareasScreen} options={{ title: 'Tareas' }} />
-        <Tab.Screen name="Equipos" component={EquiposScreen} options={{ title: 'Equipos' }} />
+        {/* Tareas y Equipos están ocultas hasta que el dominio las cubra: hoy solo
+            serían un vacío. `TareasScreen` y `EquiposScreen` se conservan para volver
+            a registrarlas aquí, en el `Sidebar`, en "Más" y, Tareas, en la barra móvil. */}
         <Tab.Screen name="Cuenta" component={MiCuentaScreen} options={{ title: 'Cuenta' }} />
         <Tab.Screen name="Mas" component={MasScreen} options={{ title: 'Más' }} />
       </Tab.Navigator>

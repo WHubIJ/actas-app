@@ -212,8 +212,9 @@ Las pantallas del frontend están recreadas a partir de esas previews (13-11-202
 
 Lo que el kit dibuja y el dominio actual no tiene (decisiones votadas, tareas con
 asignado, aprobación por miembros, cargos, equipos, "Enviar a aprobación", "Subir
-audio") **no se simula en la UI**: `Tareas` y `Equipos` muestran un vacío honesto y el
-resto se omite. Ampliar el dominio para cubrirlo es una decisión de producto con su ADR.
+audio") **no se simula en la UI**: `Tareas` y `Equipos` están ocultas mientras no
+tengan función (29-11-2026; sus pantallas se conservan y en la barra móvil el hueco de
+Tareas es de `Actas`) y el resto se omite. Ampliar el dominio para cubrirlo es una decisión de producto con su ADR.
 El tema viejo (crema/marrón en Manrope) se retiró por completo.
 
 ---

@@ -12,10 +12,10 @@ el `CLAUDE.md` raíz); las referencias visuales están en `design/` en la raíz 
 - `App.tsx` — navegación y **fuente de verdad de `RootStackParamList`**
   (las pantallas importan ese tipo desde `../../App`). Sin sesión de Supabase muestra el
   stack de autenticación (`Login` → `Registro` / `RecuperarContrasena`); con sesión, un
-  stack con las pestañas `Inicio`, `Reuniones`, `Actas`, `Tareas`, `Equipos`, `Cuenta` y `Mas`
-  (en móvil la `TabBar` de `MenuMobile` muestra `Inicio`, `Reuniones`, `Tareas` y `Mas`
+  stack con las pestañas `Inicio`, `Reuniones`, `Actas`, `Cuenta` y `Mas`
+  (en móvil la `TabBar` de `MenuMobile` muestra `Inicio`, `Reuniones`, `Actas` y `Mas`
   alrededor del FAB, y "Más" abre el resto; en escritorio el `Sidebar` v2 muestra las
-  seis, con `Cuenta` etiquetada "Ajustes") y, por encima,
+  cuatro, con `Cuenta` etiquetada "Ajustes") y, por encima,
   `NuevaGrabacion`, `Grabacion` y `DetalleActa`. `ProveedorReuniones`
   (`src/services/useListaReuniones.tsx`) envuelve las pestañas: una sola copia de la
   lista para Inicio/Reuniones/Actas y los contadores del sidebar. `NuevaContrasena` se muestra por encima de todo cuando llega un enlace
@@ -55,6 +55,10 @@ el `CLAUDE.md` raíz); las referencias visuales están en `design/` en la raíz 
     (`PaginaTablaReuniones`) con buscador, chips, esqueleto y vacío propio.
   - `TareasScreen` / `EquiposScreen` — solo el marco y un vacío honesto: el backend aún
     no extrae tareas ni gestiona equipos. Cuando exista la entidad, se implementan aquí.
+    **Las dos están ocultas** (29-11-2026, a petición del usuario): los archivos existen
+    pero no se registran en `App.tsx` ni aparecen en `Sidebar` ni `MasScreen` (ni, Tareas,
+    en `TabBar`). Para recuperarlas, volver a registrarlas en esos sitios; en la barra
+    móvil el hueco de Tareas lo ocupa ahora `Actas`.
   - `MiCuentaScreen` — pestaña `Cuenta` ("Ajustes" en el sidebar): perfil, estadísticas
     derivadas de la lista, tema (Sistema / Claro / Oscuro), interruptor de
     notificaciones, idioma (informativo) y cierre de sesión.
