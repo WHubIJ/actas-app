@@ -195,6 +195,48 @@ export function parsearFechaEntrada(texto: string): ResultadoEntrada<string> {
   return { ok: true, valor: aFechaIso(fecha) };
 }
 
+const SEPARADOR_FECHA = /[/.-]/;
+const CIFRAS_CAMPO_FECHA = [2, 2, 4] as const;
+/** Ningún día empieza por 4-9 ni ningún mes por 2-9: esa cifra ya es el campo entero. */
+const MAXIMA_PRIMERA_CIFRA = [3, 1] as const;
+
+/**
+ * Da forma `dd/mm/aaaa` a la fecha mientras se escribe, con el mismo criterio
+ * que `enmascararHoraEntrada`: las barras se ponen solas, "5" o "5/" pasan a
+ * "05/" y al borrar no se vuelven a añadir. Un separador escrito a mano
+ * (`/`, `.` o `-`) cierra el campo aunque tenga una cifra. El ISO pegado
+ * entero se deja tal cual porque `parsearFechaEntrada` ya lo acepta.
+ */
+export function enmascararFechaEntrada(texto: string, anterior: string): string {
+  const limpio = texto.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(limpio)) return limpio;
+  const borrando = texto.length < anterior.length && anterior.startsWith(texto);
+
+  const campos = ['', '', ''];
+  let actual = 0;
+  for (const caracter of texto) {
+    if (/\d/.test(caracter)) {
+      if (campos[actual].length === CIFRAS_CAMPO_FECHA[actual]) {
+        if (actual === 2) break;
+        actual += 1;
+      }
+      campos[actual] += caracter;
+      const cierraElCampo = actual < 2 && campos[actual].length === 1 && Number(caracter) > MAXIMA_PRIMERA_CIFRA[actual];
+      if (!borrando && cierraElCampo) campos[actual] = `0${caracter}`;
+    } else if (SEPARADOR_FECHA.test(caracter) && actual < 2 && campos[actual]) {
+      if (!borrando) campos[actual] = campos[actual].padStart(2, '0');
+      actual += 1;
+    }
+  }
+
+  const escritos = campos.filter(Boolean);
+  const base = escritos.join('/');
+  const ultimo = escritos.length - 1;
+  const faltaBarra = ultimo >= 0 && ultimo < 2 && escritos[ultimo].length === 2;
+  if (!faltaBarra) return base;
+  return borrando && !SEPARADOR_FECHA.test(texto.slice(-1)) ? base : `${base}/`;
+}
+
 /** `"19:30"` o `"9:30"` → `"19:30"`; vacío → `null` (hora sin fijar). */
 export function parsearHoraEntrada(texto: string): ResultadoEntrada<string | null> {
   const limpio = texto.trim();
@@ -205,6 +247,26 @@ export function parsearHoraEntrada(texto: string): ResultadoEntrada<string | nul
   const minutos = Number(partes[2]);
   if (horas > 23 || minutos > 59) return { ok: false, error: 'Esa hora no existe.' };
   return { ok: true, valor: `${dosDigitos(horas)}:${dosDigitos(minutos)}` };
+}
+
+/**
+ * Da forma `hh:mm` a la hora mientras se escribe: solo dígitos, los dos puntos
+ * se ponen solos y "9" o "9:" se entienden como "09:" (ninguna hora empieza
+ * por 3-9). Al borrar desde el final no se vuelven a añadir los dos puntos;
+ * si no, borrarlos sería imposible. Validar sigue siendo cosa de
+ * `parsearHoraEntrada` (aquí "25:00" pasa).
+ */
+export function enmascararHoraEntrada(texto: string, anterior: string): string {
+  const borrando = texto.length < anterior.length && anterior.startsWith(texto);
+  let digitos = texto.replace(/\D/g, '');
+  const horaDeUnaCifra = /^\d:/.test(texto) || /^[3-9]/.test(digitos);
+  if (!borrando && horaDeUnaCifra) digitos = `0${digitos}`;
+  digitos = digitos.slice(0, 4);
+
+  if (digitos.length > 2) return `${digitos.slice(0, 2)}:${digitos.slice(2)}`;
+  // Al borrar, los dos puntos se quedan si siguen escritos y se van solo cuando se borran ellos.
+  if (digitos.length === 2) return borrando && !texto.endsWith(':') ? digitos : `${digitos}:`;
+  return digitos;
 }
 
 /** Programar en el pasado no tiene sentido; hoy sí vale (puede ser dentro de unas horas). */

@@ -6,6 +6,8 @@ import {
   fechaLarga,
   fechaLargaTitulo,
   fechaCortaIso,
+  enmascararFechaEntrada,
+  enmascararHoraEntrada,
   formatearFechaEntrada,
   horaYLugar,
   mesRelativo,
@@ -147,6 +149,47 @@ describe('entrada del formulario', () => {
     expect(parsearHoraEntrada('  ')).toEqual({ ok: true, valor: null });
     expect(parsearHoraEntrada('24:00').ok).toBe(false);
     expect(parsearHoraEntrada('19h').ok).toBe(false);
+  });
+
+  it('máscara de hora: pone los dos puntos al escribir y deja borrarlos', () => {
+    expect(enmascararHoraEntrada('1', '')).toBe('1');
+    expect(enmascararHoraEntrada('19', '1')).toBe('19:');
+    expect(enmascararHoraEntrada('19:3', '19:')).toBe('19:3');
+    expect(enmascararHoraEntrada('19:300', '19:30')).toBe('19:30');
+    expect(enmascararHoraEntrada('1930', '')).toBe('19:30');
+    expect(enmascararHoraEntrada('19:', '19:3')).toBe('19:');
+    expect(enmascararHoraEntrada('19', '19:')).toBe('19');
+    expect(enmascararHoraEntrada('19:a', '19:')).toBe('19:');
+  });
+
+  it('máscara de hora: entiende las horas de una cifra', () => {
+    expect(enmascararHoraEntrada('9', '')).toBe('09:');
+    expect(enmascararHoraEntrada('1:', '1')).toBe('01:');
+    expect(enmascararHoraEntrada('930', '')).toBe('09:30');
+    // Con el texto seleccionado al entrar, escribir sustituye: no es borrar.
+    expect(enmascararHoraEntrada('8', '19:30')).toBe('08:');
+  });
+
+  it('máscara de fecha: pone las barras al escribir y deja borrarlas', () => {
+    expect(enmascararFechaEntrada('2', '')).toBe('2');
+    expect(enmascararFechaEntrada('20', '2')).toBe('20/');
+    expect(enmascararFechaEntrada('20/1', '20/')).toBe('20/1');
+    expect(enmascararFechaEntrada('20/11', '20/1')).toBe('20/11/');
+    expect(enmascararFechaEntrada('20112026', '')).toBe('20/11/2026');
+    expect(enmascararFechaEntrada('20/11/20267', '20/11/2026')).toBe('20/11/2026');
+    expect(enmascararFechaEntrada('20/11/', '20/11/2')).toBe('20/11/');
+    expect(enmascararFechaEntrada('20/11', '20/11/')).toBe('20/11');
+    expect(enmascararFechaEntrada('20/x', '20/')).toBe('20/');
+  });
+
+  it('máscara de fecha: entiende días y meses de una cifra', () => {
+    expect(enmascararFechaEntrada('5', '')).toBe('05/');
+    expect(enmascararFechaEntrada('1/', '1')).toBe('01/');
+    expect(enmascararFechaEntrada('05/3', '05/')).toBe('05/03/');
+    expect(enmascararFechaEntrada('5.1.2027', '')).toBe('05/01/2027');
+    expect(enmascararFechaEntrada('2026-11-20', '')).toBe('2026-11-20');
+    // Viene rellenada y seleccionada: escribir la sustituye, no es borrar.
+    expect(enmascararFechaEntrada('3', '29/11/2026')).toBe('3');
   });
 
   it('pasada: estrictamente anterior a hoy', () => {
