@@ -28,7 +28,7 @@ interface EntradaPasos {
 export function pasosDeProcesado({ audioSubido, transcripcion }: EntradaPasos): PasoProcesado[] {
   const audio: PasoProcesado = {
     id: 'audio',
-    texto: 'Audio subido',
+    texto: audioSubido ? 'Audio subido' : 'Subiendo audio',
     estado: audioSubido ? 'completado' : 'activo',
   };
 

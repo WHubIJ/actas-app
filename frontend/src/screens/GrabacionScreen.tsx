@@ -40,12 +40,13 @@ function mensajeError(err: unknown, porDefecto: string): string {
 type Props = NativeStackScreenProps<RootStackParamList, 'Grabacion'>;
 
 /**
- * Estados de la pantalla. Coinciden con el ciclo de vida real: `detenido` es
- * el micrófono ya cerrado pero el clip aún sin subir o con la subida fallida;
- * mientras `procesando`, el backend ya ha recibido el `POST /finalizar` y está
- * corriendo la Épica 2.
+ * Estados de la pantalla. Coinciden con el ciclo de vida real: `subiendo` es
+ * el micrófono ya cerrado y el clip subiéndose (o con la subida fallida, a la
+ * espera de reintentar); mientras `procesando`, el backend ya ha recibido el
+ * `POST /finalizar` y está corriendo la Épica 2. Los dos se ven ya como la
+ * pantalla de carga: al pulsar Finalizar se pasa a ella sin esperar a la subida.
  */
-type Estado = 'inactivo' | 'grabando' | 'pausado' | 'detenido' | 'procesando';
+type Estado = 'inactivo' | 'grabando' | 'pausado' | 'subiendo' | 'procesando';
 
 const BARRAS_ONDA = 48;
 const NIVELES_REPOSO = Array.from({ length: BARRAS_ONDA }, () => 0);
@@ -89,8 +90,9 @@ export function GrabacionScreen({ navigation, route }: Props) {
   // cambiado de rama en el mismo render en que cambia el estado, y el fundido
   // que viene después solo haría parpadear el contenido ya cambiado.
   const [estadoVisible, setEstadoVisible] = useState<Estado>('inactivo');
-  // Pausar, reanudar y detener no cambian de contenido: solo el indicador y los controles, sin fundido de pantalla.
-  const fase: Estado = estado === 'pausado' || estado === 'detenido' ? 'grabando' : estado;
+  // Pausar y reanudar no cambian de contenido, y subir y procesar son la misma
+  // pantalla de carga: sin fundido entre ellos, solo cambian los pasos.
+  const fase: Estado = estado === 'pausado' ? 'grabando' : estado === 'subiendo' ? 'procesando' : estado;
   const montada = useRef(false);
 
   // Fundido entre estados: sin esto el salto de "grabando" a "procesando" es
@@ -209,10 +211,11 @@ export function GrabacionScreen({ navigation, route }: Props) {
       if (!clip) {
         clip = await detenerGrabacion(recorder);
         setClipListo(clip);
-        // El micrófono ya está cerrado: el cronómetro y la onda se paran aquí,
-        // no cuando termine la subida, que puede tardar o fallar.
+        // El micrófono ya está cerrado: se pasa ya a la pantalla de carga, no
+        // cuando termine la subida, que con una reunión larga tarda.
         setSegundos(clip.duracionSegundos);
-        setEstado('detenido');
+        setResumenGrabado({ fechaIso: fechaIsoLocal(new Date()), duracionSegundos: clip.duracionSegundos });
+        setEstado('subiendo');
       }
 
       const audio = await leerAudioGrabado(clip);
@@ -254,11 +257,12 @@ export function GrabacionScreen({ navigation, route }: Props) {
 
   const columna = { flexGrow: 1, width: '100%' as const, maxWidth: ANCHO_COLUMNA_ESCRITORIO, alignSelf: 'center' as const };
   const pausado = estado === 'pausado';
-  const detenido = estado === 'detenido';
+  const subiendo = estado === 'subiendo';
+  const enCarga = subiendo || estado === 'procesando';
 
   return (
     <View style={{ flex: 1, backgroundColor: t.colors.bg }}>
-      {estado !== 'procesando' && (
+      {!enCarga && (
         <Pressable
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
@@ -282,7 +286,7 @@ export function GrabacionScreen({ navigation, route }: Props) {
         contentContainerStyle={{
           flexGrow: 1,
           paddingHorizontal: t.spacing[6],
-          paddingTop: estado === 'procesando' ? Math.max(insets.top, t.spacing[3]) + t.spacing[6] : 0,
+          paddingTop: enCarga ? Math.max(insets.top, t.spacing[3]) + t.spacing[6] : 0,
           paddingBottom: insets.bottom + t.spacing[8],
         }}
         showsVerticalScrollIndicator={false}
@@ -310,8 +314,8 @@ export function GrabacionScreen({ navigation, route }: Props) {
                     {titulo?.trim() || 'Reunión sin título'}
                   </Text>
                   <LiveIndicator
-                    label={detenido ? 'Grabación detenida' : pausado ? 'En pausa' : 'Grabando'}
-                    tone={pausado || detenido ? 'off' : 'soft'}
+                    label={pausado ? 'En pausa' : 'Grabando'}
+                    tone={pausado ? 'off' : 'soft'}
                   />
                   <Text
                     variant="metadataStrong"
@@ -321,15 +325,15 @@ export function GrabacionScreen({ navigation, route }: Props) {
                       fontSize: t.typography.display.fontSize,
                       lineHeight: t.typography.display.lineHeight,
                       letterSpacing: t.typography.display.letterSpacing,
-                      color: pausado || detenido ? t.colors.text2 : t.colors.text,
+                      color: pausado ? t.colors.text2 : t.colors.text,
                     }}
                   >
                     {formatearDuracion(segundos)}
                   </Text>
-                  <Waveform levels={niveles} height={ALTO_ONDA} idle={pausado || detenido} />
+                  <Waveform levels={niveles} height={ALTO_ONDA} idle={pausado} />
                   {escritorio && (
                     <View style={{ alignSelf: 'stretch', marginTop: t.spacing[4] }}>
-                      <ResumenClips detenido={detenido && !cargando} />
+                      <ResumenClips />
                     </View>
                   )}
                 </View>
@@ -337,7 +341,6 @@ export function GrabacionScreen({ navigation, route }: Props) {
                 <RecorderControls
                   grabando={!pausado}
                   ocupado={cargando}
-                  detenido={detenido}
                   onAlternar={alternarPausa}
                   onFinalizar={finalizar}
                 />
@@ -348,6 +351,7 @@ export function GrabacionScreen({ navigation, route }: Props) {
               <ProcesandoIA
                 titulo={titulo?.trim() || 'Reunión sin título'}
                 metadatos={metadatosReunion(resumenGrabado.fechaIso, resumenGrabado.duracionSegundos)}
+                audioSubido={!subiendo}
                 transcripcion={estadoBackend}
                 amplio={escritorio}
                 mensajeError={transcripcionFallida ? textoAviso({ reunionId, estado: 'FALLIDA' }, titulo).cuerpo : undefined}
@@ -368,7 +372,11 @@ export function GrabacionScreen({ navigation, route }: Props) {
               />
             )}
 
-            {(estado === 'grabando' || estado === 'pausado' || detenido) && (
+            {subiendo && error && !cargando && (
+              <Button label="Reintentar la subida" size="xl" fullWidth onPress={finalizar} />
+            )}
+
+            {(estado === 'grabando' || pausado || (subiendo && !cargando)) && (
               <Button label="Descartar grabación" variant="ghost" size="lg" fullWidth disabled={cargando} onPress={descartar} />
             )}
 

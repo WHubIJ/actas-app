@@ -37,11 +37,14 @@ describe('pasosDeProcesado', () => {
   });
 
   it('sin el audio subido, el audio es el paso activo y la transcripción espera', () => {
-    expect(estados(pasosDeProcesado({ audioSubido: false, transcripcion: 'EN_PROCESO' }))).toEqual([
-      'activo',
-      'pendiente',
-      'pendiente',
-    ]);
+    const pasos = pasosDeProcesado({ audioSubido: false, transcripcion: 'EN_PROCESO' });
+
+    expect(estados(pasos)).toEqual(['activo', 'pendiente', 'pendiente']);
+    expect(pasos[0].texto).toBe('Subiendo audio');
+  });
+
+  it('con el audio subido, el primer paso lo dice', () => {
+    expect(pasosDeProcesado({ audioSubido: true, transcripcion: 'PENDIENTE' })[0].texto).toBe('Audio subido');
   });
 
   it('el resumen nunca se genera solo: siempre pendiente, "Cuando lo pidas"', () => {

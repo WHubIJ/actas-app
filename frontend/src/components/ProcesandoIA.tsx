@@ -10,6 +10,8 @@ interface Props {
   titulo: string;
   /** Fecha y duración, ya formateadas. */
   metadatos: string;
+  /** El clip ya está en Storage y la reunión finalizada; hasta entonces el primer paso sigue activo. */
+  audioSubido: boolean;
   /** Estado agregado de la transcripción en el backend; `undefined` hasta el primer sondeo. */
   transcripcion: EstadoTranscripcion | undefined;
   /** Escritorio: el título de página sube a `heading`. */
@@ -23,10 +25,9 @@ interface Props {
  * pasos que el backend recorre de verdad. No hay estimación numérica porque el
  * backend no la da; solo se promete lo que sí es cierto.
  */
-export function ProcesandoIA({ titulo, metadatos, transcripcion, amplio, mensajeError }: Props) {
+export function ProcesandoIA({ titulo, metadatos, audioSubido, transcripcion, amplio, mensajeError }: Props) {
   const t = useTheme();
-  // Esta pantalla solo existe tras finalizar, o sea con el audio ya subido y registrado.
-  const pasos = pasosDeProcesado({ audioSubido: true, transcripcion });
+  const pasos = pasosDeProcesado({ audioSubido, transcripcion });
 
   return (
     <View style={{ width: '100%', gap: t.spacing[5] }}>
@@ -62,7 +63,9 @@ export function ProcesandoIA({ titulo, metadatos, transcripcion, amplio, mensaje
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: t.spacing[2] }}>
             <BellRing size={16} color={t.colors.text2} strokeWidth={1.6} style={{ marginTop: 1 }} />
             <Text variant="caption" color="text2" style={{ flex: 1 }}>
-              Puedes salir de esta pantalla. Te avisaremos cuando el acta esté lista.
+              {audioSubido
+                ? 'Puedes salir de esta pantalla. Te avisaremos cuando el acta esté lista.'
+                : 'No cierres esta pantalla hasta que se suba el audio.'}
             </Text>
           </View>
         </>

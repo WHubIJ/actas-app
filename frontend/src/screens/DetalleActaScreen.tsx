@@ -459,6 +459,7 @@ export function DetalleActaScreen({ route, navigation }: Props) {
     <ProcesandoIA
       titulo={acta.titulo}
       metadatos={`${acta.fecha} · ${formatearMinutos(acta.duracionMinutos)}`}
+      audioSubido
       transcripcion={estadoDe(actaId) ?? acta.estadoTranscripcion}
       amplio={!movil}
       mensajeError={
