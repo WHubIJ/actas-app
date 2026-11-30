@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { House, CalendarDays, ListChecks, Menu, Mic, type LucideIcon } from 'lucide-react-native';
+import { House, CalendarDays, FileText, Menu, Mic, type LucideIcon } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { Text } from '../../components/ui';
 import { PressableEscala } from './PressableEscala';
@@ -10,15 +10,16 @@ import { PressableEscala } from './PressableEscala';
 const ICONOS: Record<string, LucideIcon> = {
   Inicio: House,
   Reuniones: CalendarDays,
-  Tareas: ListChecks,
+  Actas: FileText,
   Mas: Menu,
 };
 
 /**
- * Barra de `MenuMobile`: dos pestañas a cada lado del FAB. Actas, Equipos y
- * Cuenta no caben y se abren desde "Más", que repite el contenido del `Sidebar`.
+ * Barra de `MenuMobile`: dos pestañas a cada lado del FAB. El kit pone Tareas
+ * en el tercer hueco; mientras esté oculta lo ocupa Actas. Cuenta no cabe y
+ * se abre desde "Más", que repite el contenido del `Sidebar`.
  */
-const RUTAS_EN_BARRA: ReadonlyArray<string> = ['Inicio', 'Reuniones', 'Tareas', 'Mas'];
+const RUTAS_EN_BARRA: ReadonlyArray<string> = ['Inicio', 'Reuniones', 'Actas', 'Mas'];
 
 const TAMANO_FAB = 60;
 /** Cuánto sobresale el FAB por encima del propio borde superior de la barra (ver `top` más abajo). `useBottomTabBarHeight()` no lo cuenta: las pantallas con scroll deben sumarlo a su `paddingBottom` o el FAB tapa el último elemento. */
@@ -40,7 +41,7 @@ export function TabBar({ state, descriptors, navigation, onGrabar }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
 
-  // En una sección abierta desde "Más" (Actas, Equipos, Cuenta) se resalta
+  // En una sección abierta desde "Más" (Cuenta) se resalta
   // "Más": es el camino de vuelta y la barra no se queda sin pestaña activa.
   const rutaActual = state.routes[state.index].name;
   const rutaResaltada = RUTAS_EN_BARRA.includes(rutaActual) ? rutaActual : 'Mas';

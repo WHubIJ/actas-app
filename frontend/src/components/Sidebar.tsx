@@ -5,8 +5,7 @@ import {
   House,
   CalendarDays,
   FileText,
-  ListChecks,
-  Users,
+  
   Settings,
   Search,
   User,
@@ -40,8 +39,6 @@ const GRUPO_PRINCIPAL: ReadonlyArray<ItemNav> = [
   { ruta: 'Inicio', etiqueta: 'Inicio', icono: House },
   { ruta: 'Reuniones', etiqueta: 'Reuniones', icono: CalendarDays },
   { ruta: 'Actas', etiqueta: 'Actas', icono: FileText },
-  { ruta: 'Tareas', etiqueta: 'Tareas', icono: ListChecks },
-  { ruta: 'Equipos', etiqueta: 'Equipos', icono: Users },
 ];
 
 const GRUPO_ORGANIZACION: ReadonlyArray<ItemNav> = [{ ruta: 'Cuenta', etiqueta: 'Ajustes', icono: Settings }];

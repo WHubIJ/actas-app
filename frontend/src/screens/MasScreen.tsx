@@ -2,7 +2,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CalendarDays, FileText, House, ListChecks, Search, User, Users, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, FileText, House, Search, User, type LucideIcon } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useBreakpoint } from '../../theme/useBreakpoint';
 import { Text } from '../../components/ui';
@@ -38,8 +38,6 @@ const SECCIONES: ReadonlyArray<Seccion> = [
   { ruta: 'Inicio', titulo: 'Inicio', icono: House },
   { ruta: 'Reuniones', titulo: 'Reuniones', icono: CalendarDays },
   { ruta: 'Actas', titulo: 'Actas', icono: FileText, descripcion: 'Reuniones con la transcripción lista' },
-  { ruta: 'Tareas', titulo: 'Tareas', icono: ListChecks },
-  { ruta: 'Equipos', titulo: 'Equipos', icono: Users },
 ];
 
 /** Pestaña "Más" de la barra móvil (`MenuMobile`): el contenido del `Sidebar` para quien no tiene sidebar. */
