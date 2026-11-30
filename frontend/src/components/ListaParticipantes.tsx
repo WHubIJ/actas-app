@@ -47,7 +47,6 @@ export function ListaParticipantes({ participantes, nombreUsuario, onQuitar }: P
             style={({ pressed }) => ({
               width: t.size.touchMin,
               height: t.size.touchMin,
-              marginRight: -t.spacing[2],
               borderRadius: t.radius.full,
               alignItems: 'center',
               justifyContent: 'center',
