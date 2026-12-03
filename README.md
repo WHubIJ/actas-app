@@ -9,6 +9,7 @@ lista para compartir por WhatsApp, Gmail o cualquier canal — pensada para junt
 directivas, iglesias, asociaciones, ONGs y cualquier organización con reuniones
 periódicas.
 
+[![CI](https://github.com/WHubIJ/actas-app/actions/workflows/ci.yml/badge.svg)](https://github.com/WHubIJ/actas-app/actions/workflows/ci.yml)
 [![React Native](https://img.shields.io/badge/React%20Native-Expo%2057-61DAFB?logo=react&logoColor=white)](frontend)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](frontend)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.4-6DB33F?logo=springboot&logoColor=white)](backend)
