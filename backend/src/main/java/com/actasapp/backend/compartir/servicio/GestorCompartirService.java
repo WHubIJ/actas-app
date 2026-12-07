@@ -2,6 +2,7 @@ package com.actasapp.backend.compartir.servicio;
 
 import com.actasapp.backend.compartir.domain.EnlaceCompartido;
 import com.actasapp.backend.compartir.puertos.entrada.CompartirArchivoUseCase;
+import com.actasapp.backend.compartir.puertos.entrada.LimpiarEnlacesCaducadosUseCase;
 import com.actasapp.backend.compartir.puertos.salida.EnlaceCompartidoRepositorioPuerto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -16,7 +17,7 @@ import java.util.UUID;
  * adaptador.
  */
 @Service
-public class GestorCompartirService implements CompartirArchivoUseCase {
+public class GestorCompartirService implements CompartirArchivoUseCase, LimpiarEnlacesCaducadosUseCase {
 
     private final EnlaceCompartidoRepositorioPuerto repositorio;
     private final int horasExpiracion;
@@ -43,5 +44,10 @@ public class GestorCompartirService implements CompartirArchivoUseCase {
             throw new IllegalStateException("El enlace ha caducado");
         }
         return enlace;
+    }
+
+    @Override
+    public int limpiarCaducados() {
+        return repositorio.eliminarExpiradosAntesDe(Instant.now());
     }
 }

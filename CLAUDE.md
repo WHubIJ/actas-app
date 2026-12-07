@@ -152,6 +152,7 @@ Las decisiones técnicas se documentan en `docs/ADRs/`.
 - **ADR-008**: Reuniones programadas (hora y lugar opcionales, estado derivado) y la pestaña Reuniones con el calendario como vista principal
 - **ADR-009**: Build nativo de Android en local (APK release autónomo, `android/` generado y sin versionar), además de Expo Go
 - **ADR-010**: Revisión del acta: editar o dar por buena la versión de la IA guarda una versión nueva (`origen` IA/REVISADO), sin sobrescribir; el estado borrador/revisada se deriva de la última
+- **ADR-011**: No aplicar autorización por rol ni invitación de miembros; el producto se centra en grabar y generar actas
 
 **Directiva del Asistente de IA:** al discutir arquitectura o tomar decisiones técnicas,
 siempre haz referencia a los ADRs relevantes. Si se toma una nueva decisión arquitectónica
@@ -183,9 +184,8 @@ durante el desarrollo, crea o actualiza un ADR para documentarla.
 
 **Fuera de alcance en el Sprint 1:** lógica de permisos por rol
 (`OWNER`/`ADMIN`/`MIEMBRO`, `LIDER`/`MIEMBRO` — el modelo de datos ya los
-contempla desde ADR-003, pero su aplicación en el backend se decide más
-adelante). La autenticación en sí **ya está** (Supabase Auth + JWT verificado
-en el backend, ver ADR-005); lo que sigue fuera es la autorización por rol. El modelo de tenancy (organización/equipo) en sí **sí** entra en
+contempla desde ADR-003, pero se decidió no aplicarlos, ver ADR-011). La autenticación en sí **ya está** (Supabase Auth + JWT verificado
+en el backend, ver ADR-005); la autorización por rol queda descartada (ADR-011). El modelo de tenancy (organización/equipo) en sí **sí** entra en
 el Sprint 1 — ver ADR-003. La UI con el diseño de Figma Make **ya se migró**
 (ver `## Diseño` más abajo), no sigue fuera de alcance.
 
