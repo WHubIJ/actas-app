@@ -91,6 +91,16 @@ class ReunionTest {
     }
 
     @Test
+    void clipConOrdenEncuentraElClipRegistradoYNoInventaOtros() {
+        Reunion reunion = nuevaReunion();
+        ClipAudio clip = nuevoClip(reunion, 1);
+        reunion.agregarClip(clip);
+
+        assertSame(clip, reunion.clipConOrden(1).orElseThrow());
+        assertTrue(reunion.clipConOrden(2).isEmpty());
+    }
+
+    @Test
     void getClipsDevuelveUnaCopiaInmutable() {
         Reunion reunion = nuevaReunion();
         reunion.agregarClip(nuevoClip(reunion, 1));
