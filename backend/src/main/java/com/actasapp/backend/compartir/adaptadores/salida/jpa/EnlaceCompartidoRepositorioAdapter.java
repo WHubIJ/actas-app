@@ -4,6 +4,7 @@ import com.actasapp.backend.compartir.domain.EnlaceCompartido;
 import com.actasapp.backend.compartir.puertos.salida.EnlaceCompartidoRepositorioPuerto;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,5 +30,10 @@ public class EnlaceCompartidoRepositorioAdapter implements EnlaceCompartidoRepos
         return jpaRepository.findById(token)
                 .map(e -> new EnlaceCompartido(e.getToken(), e.getContenido(), e.getNombreArchivo(),
                         e.getContentType(), e.getExpiraEn()));
+    }
+
+    @Override
+    public int eliminarExpiradosAntesDe(Instant limite) {
+        return jpaRepository.eliminarExpiradosAntesDe(limite);
     }
 }

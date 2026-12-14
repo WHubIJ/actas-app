@@ -33,8 +33,8 @@ organizacion → membresia (usuario + rol OWNER/ADMIN/MIEMBRO)
 - **Organización por defecto**: V2 siembra una organización con id fijo
   (`actas-app.organizacion-por-defecto-id`) para datos anteriores al trigger. Es solo
   una red de seguridad; no debería asignarse a altas nuevas.
-- La aplicación de permisos por rol queda pendiente de un ADR posterior; el modelo
-  de datos ya los contempla.
+- No se aplican permisos por rol ni hay invitación de miembros (ADR-011); el modelo
+  de datos los contempla pero quedan sin uso.
 - Las entidades JPA de `organizacion`, `membresia` y `perfil` viven en
   `shared/identidad/` (no pertenecen a ningún módulo de épica).
 

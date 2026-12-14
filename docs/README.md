@@ -16,6 +16,7 @@
 
 ## Roadmap
 
+- [05-Legal/inventario-datos-personales.md](05-Legal/inventario-datos-personales.md): inventario de datos y flujos para el RGPD/LOPDGDD (borrador técnico, no asesoría jurídica).
 - [03-Roadmap/](03-Roadmap/): carpeta vacía por ahora (solo contiene `.gitkeep`). Está prevista para el backlog de épicas y el estado de los sprints.
 
 ## Registros de decisiones arquitectónicas (ADR)
