@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -75,6 +76,13 @@ public class GestorGrabacionService implements IniciarReunionUseCase, ProgramarR
     public UUID registrarClip(UUID reunionId, int orden, String urlStorage, int duracionSegundos) {
         Reunion reunion = reunionRepositorio.buscarPorId(reunionId)
                 .orElseThrow(() -> new IllegalArgumentException("Reunión no encontrada: " + reunionId));
+
+        // El cliente reintenta si la respuesta se pierde (p. ej. timeout con el servidor dormido):
+        // el clip ya registrado se devuelve tal cual en vez de crear otro y transcribir dos veces.
+        Optional<ClipAudio> yaRegistrado = reunion.clipConOrden(orden);
+        if (yaRegistrado.isPresent()) {
+            return yaRegistrado.get().getId();
+        }
 
         ClipAudio clip = new ClipAudio(UUID.randomUUID(), reunionId, orden);
         clip.marcarSubidaCompletada(urlStorage, duracionSegundos);

@@ -41,12 +41,9 @@ export class ErrorSubidaAudio extends Error {
  * Sube un clip de audio directo a Supabase Storage (decisión de grooming: sin pasar por el backend).
  * El backend solo recibe la referencia (ver services/api.ts) tras la subida.
  *
- * Borra cualquier subida anterior en la misma ruta antes de subir la nueva:
- * si "Finalizar" falló después de subir pero antes de registrar el clip, un
- * reintento (o una re-grabación) vuelve a apuntar al mismo `path`, y sin este
- * borrado la subida fallaría con "el archivo ya existe" en vez de sustituirlo.
- * `remove()` no da error si no hay nada que borrar, así que es seguro
- * llamarlo también en la primera subida.
+ * Usa `upsert` en vez de borrar antes: si "Finalizar" falló después de subir y
+ * se reintenta, la subida sustituye el archivo de la misma ruta. Con el borrado
+ * previo, un reintento cortado a medias dejaba la reunión sin audio.
  */
 export async function subirClipAudio(bucket: string, path: string, file: ArrayBuffer, contentType: string) {
   if (!supabase) {
@@ -56,11 +53,9 @@ export async function subirClipAudio(bucket: string, path: string, file: ArrayBu
     );
   }
 
-  await supabase.storage.from(bucket).remove([path]);
-
   const { data, error } = await supabase.storage.from(bucket).upload(path, file, {
     contentType,
-    upsert: false,
+    upsert: true,
   });
   if (error) {
     throw new ErrorSubidaAudio('SUBIDA_FALLIDA', 'No se pudo subir el audio a Supabase Storage.');
