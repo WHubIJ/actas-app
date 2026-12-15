@@ -1,7 +1,7 @@
 # ADR-003: Modelo de datos multi-tenant (organización/equipo/membresía) y pivote de producto a MeetingAI
 
 **Sprint**: 1 (decidido antes de cerrar la Épica 1, para evitar migrar datos reales más adelante)
-**Estado**: Sustituido por ADR-011 (el modelo organización/equipo/membresía se retira; el pivote de producto a MeetingAI se mantiene)
+**Estado**: Sustituido por ADR-012 (el modelo organización/equipo/membresía se retira; el pivote de producto a MeetingAI se mantiene)
 **Propietario**: Wisdom Imade Isibor
 
 ---

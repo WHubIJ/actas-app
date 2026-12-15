@@ -166,7 +166,7 @@ function Bloque({ children, style }: { children: React.ReactNode; style?: object
   );
 }
 
-/** `.ma-org` del kit con los datos del usuario: ya no hay organización que mostrar (ADR-011). */
+/** `.ma-org` del kit con los datos del usuario: ya no hay organización que mostrar (ADR-012). */
 function TarjetaUsuario({ nombre, email }: { nombre: string; email: string | null }) {
   const t = useTheme();
   return (

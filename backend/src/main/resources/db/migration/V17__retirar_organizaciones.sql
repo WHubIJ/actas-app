@@ -1,4 +1,4 @@
--- V17: retirar organización, equipo y membresía (ADR-011). Fase de CONTRACCIÓN:
+-- V17: retirar organización, equipo y membresía (ADR-012). Fase de CONTRACCIÓN:
 -- solo es segura con el backend que ya usa `reunion.usuario_id` y no lee
 -- `organizacion_id` (va en el mismo despliegue que ese refactor).
 

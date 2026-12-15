@@ -31,7 +31,7 @@ function ordenar(etiquetas: Etiqueta[]): Etiqueta[] {
 }
 
 /**
- * Etiquetas del usuario y a qué reuniones están puestas (ADR-011). Vive por
+ * Etiquetas del usuario y a qué reuniones están puestas (ADR-012). Vive por
  * encima de las pestañas y de las pantallas de grabación y detalle, porque las
  * tres las necesitan: se monta solo con sesión, así que al cerrarla se
  * desmonta y la siguiente cuenta no ve las de la anterior.

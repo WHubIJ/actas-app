@@ -35,7 +35,7 @@ function mensajeError(err: unknown, porDefecto: string): string {
  * Lo que el diseño también muestra y aquí NO está, porque el modelo no lo
  * tiene: cargos ("Presidenta"), la marca "Invitado" y "Sugeridos de [tu
  * organización]" (ya no hay organizaciones ni directorio de miembros, ver
- * ADR-011). Queda fuera a propósito, no es un olvido.
+ * ADR-012). Queda fuera a propósito, no es un olvido.
  *
  * Al confirmar, crea la reunión en el backend y navega a GrabacionScreen ya
  * con su id.

@@ -38,10 +38,13 @@ periódicas.
 2. **Graba** — desde el móvil, el escritorio o la web, con hasta 2 horas de audio por sesión. En la app nativa de Android la grabación sigue con la pantalla bloqueada ([ADR-009](docs/ADRs/ADR-009-build-nativo-android.md)).
 3. **Transcribe** — el backend combina los clips y llama a Mistral (Voxtral) para transcribir, con diarización de interlocutores. La app avisa cuando termina, aunque estés en otra pantalla ([ADR-007](docs/ADRs/ADR-007-notificaciones-sin-push.md)).
 4. **Resume** — a partir de la transcripción, la IA redacta un acta con decisiones y tareas, con timecode de referencia.
-5. **Comparte** — se descarga en PDF, Word o Markdown, o se envía por un enlace temporal (24h) sin que el destinatario necesite cuenta.
+5. **Revisa** — la persona corrige el acta por secciones o la da por buena; se guarda una versión nueva y la de la IA se conserva ([ADR-010](docs/ADRs/ADR-010-revision-del-acta.md)).
+6. **Comparte** — se descarga en PDF, Word o Markdown, o se envía por un enlace temporal (24h) sin que el destinatario necesite cuenta; los enlaces caducados se borran cada hora.
 
-El modelo de datos es multi-tenant de verdad (organización → equipo → membresía con
-roles), no un campo de texto libre — ver [ADR-003](docs/ADRs/ADR-003-modelo-multi-tenant.md).
+El modelo de datos es multi-tenant de verdad (organización → equipo → membresía), no
+un campo de texto libre — ver [ADR-003](docs/ADRs/ADR-003-modelo-multi-tenant.md). No se
+aplica autorización por rol ni hay invitación de miembros
+([ADR-011](docs/ADRs/ADR-011-sin-autorizacion-por-rol.md)).
 
 ## Por qué este repo es más que un CRUD
 
@@ -64,7 +67,8 @@ roles), no un campo de texto libre — ver [ADR-003](docs/ADRs/ADR-003-modelo-mu
 - **Tests de dominio, no solo un smoke test**: la lógica de negocio (`Reunion`,
   `ClipAudio`, `Transcripcion`, `EnlaceCompartido`...) está probada con JUnit
   puro, sin Spring ni base de datos. En el frontend, Jest cubre la lógica pura
-  (filtros, calendario, formato) y los componentes base con Testing Library.
+  (filtros, calendario, formato) y los componentes base con Testing Library. Un
+  workflow de GitHub Actions ejecuta `mvn test`, `tsc`, lint y Jest en cada PR.
 
 ## Demo en vivo
 
@@ -152,13 +156,16 @@ MVP en desarrollo activo (Sprint 1) — no un producto terminado.
 - **Hecho:** grabación, transcripción, resumen, exportación en PDF/Word/Markdown,
   compartir con enlace de 24h, autenticación con Supabase Auth (ADR-005),
   reuniones programadas con calendario (ADR-008), interfaz recreada con el kit de
-  diseño v2 en móvil y web, tema claro/oscuro y avisos configurables en Ajustes, y
-  build nativo de Android con grabación en segundo plano (ADR-009).
-- **Pendiente:** aplicar los permisos por rol en el backend (el modelo de datos ya
-  los tiene, ADR-003), y las secciones Tareas y Equipos, ocultas mientras el
-  dominio no las cubra. Probar la grabación con la pantalla
-  bloqueada en un móvil real, subir el audio por fragmentos durante la reunión y el
-  build de iOS (requiere EAS y Apple Developer).
+  diseño v2 en móvil y web, tema claro/oscuro y avisos configurables en Ajustes,
+  build nativo de Android con grabación en segundo plano (ADR-009), revisión del
+  acta por versiones (ADR-010), reintento de subida que no pierde el audio ni
+  duplica el clip, limpieza horaria de enlaces caducados e inventario de datos
+  personales para el RGPD (borrador técnico en `docs/05-Legal/`, no es asesoría legal).
+- **Descartado:** autorización por rol e invitación de miembros (ADR-011).
+- **Pendiente:** las secciones Tareas y Equipos, ocultas mientras el dominio no las
+  cubra; la aprobación del acta por miembros. Probar la grabación con la pantalla
+  bloqueada en un móvil real, mostrar el progreso de la subida del audio, subirlo
+  por fragmentos durante la reunión y el build de iOS (requiere EAS y Apple Developer).
 
 El contexto completo, con el estado módulo a módulo, vive en [`CLAUDE.md`](CLAUDE.md),
 [`backend/CLAUDE.md`](backend/CLAUDE.md) y [`frontend/CLAUDE.md`](frontend/CLAUDE.md).

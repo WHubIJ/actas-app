@@ -1,6 +1,6 @@
 # Modelo de dominio
 
-Definido durante el "grooming" del Sprint 1 y actualizado con ADR-011 (reunión por usuario y etiquetas, que sustituye al multi-tenant de ADR-003),
+Definido durante el "grooming" del Sprint 1 y actualizado con ADR-012 (reunión por usuario y etiquetas, que sustituye al multi-tenant de ADR-003),
 ADR-005 (identidad en Supabase Auth), ADR-008 (reuniones programadas) y las migraciones
 Flyway `V1`–`V14`
 (`backend/src/main/resources/db/migration/`).
@@ -10,7 +10,7 @@ Los objetos de dominio viven en `backend/src/main/java/com/actasapp/backend/<mod
 aparte en `<modulo>/adaptadores/salida/jpa/`; el esquema real lo definen las migraciones,
 no las entidades (`ddl-auto: validate`).
 
-## Dueño y etiquetas (ADR-011, sustituye al multi-tenant de ADR-003)
+## Dueño y etiquetas (ADR-012, sustituye al multi-tenant de ADR-003)
 
 ```
 auth.users (Supabase Auth) → perfil
@@ -33,6 +33,8 @@ auth.users (Supabase Auth) → perfil
   reunión o la etiqueta borra la relación, nunca la otra parte.
 - Las entidades JPA de `perfil` viven en `shared/identidad/`; las de etiquetas, en
   `etiquetas/adaptadores/salida/jpa/`.
+- No se aplican permisos por rol ni hay invitación de miembros (ADR-011); con ADR-012 los roles
+  desaparecen del modelo junto con la organización.
 
 ## Reunión (`grabacion`)
 

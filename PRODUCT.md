@@ -40,7 +40,7 @@ MeetingAI graba reuniones de junta, las transcribe y genera con IA un acta que s
 **Confirmado en el código:**
 
 - Autenticación con Supabase Auth (email y contraseña, Google). La autorización por rol está fuera del Sprint 1.
-- Reunión de un solo dueño, agrupada con etiquetas propias (ADR-011, sustituye al multi-tenant de ADR-003).
+- Reunión de un solo dueño, agrupada con etiquetas propias (ADR-012, sustituye al multi-tenant de ADR-003).
 - Reuniones programadas con calendario mensual como vista principal (ADR-008).
 - Transcripción con Mistral Voxtral y combinación de clips con IA, no por concatenación; máximo 3 intentos antes de `FALLIDA` (ADR-006).
 - Resumen solo cuando el usuario lo pide, nunca automático.

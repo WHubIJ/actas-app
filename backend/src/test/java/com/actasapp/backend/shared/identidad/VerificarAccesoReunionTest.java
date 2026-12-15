@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** El aislamiento por usuario (ADR-011) es el único control de acceso del sistema: se prueba solo. */
+/** El aislamiento por usuario (ADR-012) es el único control de acceso del sistema: se prueba solo. */
 class VerificarAccesoReunionTest {
 
     private final ConsultarReunionesUseCase consultarReuniones = mock(ConsultarReunionesUseCase.class);

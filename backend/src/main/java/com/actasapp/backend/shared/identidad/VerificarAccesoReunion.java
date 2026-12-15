@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import java.util.UUID;
 
 /**
- * Comprueba que una reunión sea del usuario autenticado (ADR-011),
+ * Comprueba que una reunión sea del usuario autenticado (ADR-012),
  * antes de dejar leer o generar cualquier contenido derivado de ella (resumen,
  * transcripción, archivo descargable). Sin esto, cualquier cuenta autenticada
  * podía pedir el contenido de una reunión de otro usuario solo con su UUID

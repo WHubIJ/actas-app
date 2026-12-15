@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -28,7 +29,7 @@ public class Reunion {
     private List<String> participantes;
     private final List<ClipAudio> clips = new ArrayList<>();
 
-    /** @param usuarioId dueño de la reunión (ADR-011): el único que puede verla y modificarla. */
+    /** @param usuarioId dueño de la reunión (ADR-012): el único que puede verla y modificarla. */
     public Reunion(UUID id, UUID usuarioId, LocalDate fecha) {
         this(id, usuarioId, fecha, null, List.of());
     }
@@ -157,6 +158,11 @@ public class Reunion {
 
     public void agregarClip(ClipAudio clip) {
         clips.add(clip);
+    }
+
+    /** Un clip por `orden`: permite que reintentar el registro tras un error de red no lo duplique. */
+    public Optional<ClipAudio> clipConOrden(int orden) {
+        return clips.stream().filter(c -> c.getOrden() == orden).findFirst();
     }
 
     /** Convocada y todavía sin grabar: la que sale en el calendario como "Programada". */

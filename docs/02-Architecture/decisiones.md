@@ -59,7 +59,7 @@ sin que `grabacion` necesite conocer la existencia de `transcripcion`.
 
 El detalle por módulo está en `backend/CLAUDE.md`.
 
-## Reunión por usuario y etiquetas (ADR-011, sustituye a ADR-003)
+## Reunión por usuario y etiquetas (ADR-012, sustituye a ADR-003)
 
 El modelo organización / equipo / membresía de ADR-003 se retira: nunca tuvo más de un
 miembro por organización. La reunión es de un usuario (`reunion.usuario_id`) y se agrupa

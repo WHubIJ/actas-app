@@ -152,7 +152,7 @@ function useAtajoBuscar(onBuscar?: () => void) {
   }, [onBuscar]);
 }
 
-/** Marca de producto (`ma-switcher`). Solo visual: ya no hay organizaciones entre las que cambiar (ADR-011). */
+/** Marca de producto (`ma-switcher`). Solo visual: ya no hay organizaciones entre las que cambiar (ADR-012). */
 function Switcher({ colapsado }: { colapsado: boolean }) {
   const t = useTheme();
   const [hover, setHover] = useState(false);

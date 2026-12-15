@@ -7,7 +7,7 @@ generales viven en el `CLAUDE.md` raíz del repo.
 
 **Hexagonal (Ports & Adapters) + Modular Monolito** (ADR-002). Un único desplegable
 dividido en 5 módulos bajo `com.actasapp.backend`: los 4 de las épicas del Sprint 1
-(`grabacion`, `transcripcion`, `resumen`, `compartir`) y `etiquetas` (ADR-011), más
+(`grabacion`, `transcripcion`, `resumen`, `compartir`) y `etiquetas` (ADR-012), más
 `shared` (eventos, manejo de errores comunes, identidad y el orquestador de descarga
 `archivos`).
 
@@ -76,14 +76,14 @@ Cada módulo repite la misma estructura interna:
 | `grabacion` | Completo de extremo a extremo, incluidas las reuniones programadas (ADR-008: `Reunion.programar`/`reprogramar`, estado derivado con `estaProgramada()`, `V14__reunion_programada.sql`) y el borrado (`EliminarReunionUseCase`: borra la fila — la cascada de `V13__borrado_en_cascada_reunion.sql` arrastra clips, participantes, transcripción y resúmenes — y después el audio). `SupabaseStorageAdapter` solo tiene real `eliminarAudios(reunionId)` (lista y borra los objetos bajo `{reunionId}/` con la service-role key; un fallo se registra con `log.warn` y no se propaga); `generarUrlFirmada`/`existeArchivo` siguen lanzando `UnsupportedOperationException` — no bloquea porque el frontend sube el audio directo a Supabase Storage sin pasar por el backend (ver tabla de stack en el `CLAUDE.md` raíz) |
 | `transcripcion` | Completo: `GestorTranscripcionService` escucha `ReunionFinalizadaEvent`, transcribe con `MistralTranscriptorAdapter` y combina los clips con `MistralCombinadorAdapter`; publica `TranscripcionCompletadaEvent` al terminar. `GeneradorPdfTranscripcionAdapter` (iText, propio del módulo — no reutiliza el de `resumen` porque los módulos no se llaman entre sí, y el texto aquí es plano, sin Markdown) renderiza el texto combinado a PDF para la descarga (`ObtenerTranscripcionUseCase.obtenerComoPdf`): título con la fecha de la reunión, una línea por párrafo y las etiquetas "Hablante N:" en negrita |
 | `resumen` | Completo: `MistralResumenAdapter` genera el texto con las 3 plantillas (RESUMEN_EJECUTIVO, ACTA_FORMAL, LISTA_ACUERDOS; una instrucción de sistema por plantilla, misma llamada HTTP, siempre Markdown con párrafos, "#"/"##" y bullets "-") y `GeneradorDocumentoAdapter` ya renderiza los 3 formatos — MARKDOWN tal cual, PDF (iText) y WORD (POI) línea a línea desde ese mismo Markdown (párrafos, encabezados "#"/"##" y bullets "-"; no es un parser de Markdown completo). El resumen en sí se genera y persiste **solo en MARKDOWN** (`POST /api/resumen` sigue rechazando otro formato ahí); PDF/WORD son una conversión al vuelo de ese contenido al descargarlo (`ObtenerResumenUseCase.obtenerUltimoComoArchivo`, usado por `ArchivosController`), no una llamada nueva a Mistral ni una fila nueva en `resumen` |
-| `etiquetas` | Completo (ADR-011): `Etiqueta` (nombre de 1 a 40 caracteres, único por usuario sin distinguir mayúsculas), `GestorEtiquetasService` (crear, renombrar, eliminar, asignar a una reunión) y `EtiquetaRepositorioAdapter` (JPA; la asignación borra y reinserta con un borrado masivo inmediato, porque Hibernate hace los INSERT antes que los DELETE). Las tablas son `etiqueta` y `reunion_etiqueta` (V16); dos claves foráneas compuestas en la BD impiden etiquetar con la etiqueta de otra persona. No filtra reuniones: `grabacion` no conoce las etiquetas, así que el cliente cruza `GET /api/reuniones` con `GET /api/etiquetas/por-reunion` |
+| `etiquetas` | Completo (ADR-012): `Etiqueta` (nombre de 1 a 40 caracteres, único por usuario sin distinguir mayúsculas), `GestorEtiquetasService` (crear, renombrar, eliminar, asignar a una reunión) y `EtiquetaRepositorioAdapter` (JPA; la asignación borra y reinserta con un borrado masivo inmediato, porque Hibernate hace los INSERT antes que los DELETE). Las tablas son `etiqueta` y `reunion_etiqueta` (V16); dos claves foráneas compuestas en la BD impiden etiquetar con la etiqueta de otra persona. No filtra reuniones: `grabacion` no conoce las etiquetas, así que el cliente cruza `GET /api/reuniones` con `GET /api/etiquetas/por-reunion` |
 | `compartir` | Completo: `GestorCompartirService` genera el token y valida expiración (24h), `EnlaceCompartidoRepositorioAdapter` persiste en JPA, `CompartirController` expone generar/descargar. `SecurityConfig` permite público solo el `GET /api/compartir/*`. `generarEnlaceTemporal` devuelve el `EnlaceCompartido` entero (no solo el token) para que `ArchivosController.generarEnlace` pueda responder con `expiraEn` |
 
 Los `.gitkeep` marcan los paquetes ya previstos pero vacíos.
 
 ### Nota de seguridad: aislamiento por usuario en endpoints con `reunionId`
 
-**Desde ADR-011 el aislamiento es por usuario, no por organización** (`reunion.usuario_id`;
+**Desde ADR-012 el aislamiento es por usuario, no por organización** (`reunion.usuario_id`;
 `organizacion`, `membresia` y `equipo` desaparecen en V17). Lo que sigue al párrafo
 siguiente es el historial de los fixes hechos con el modelo anterior: dónde dice
 "organización" léase "usuario". `VerificarAccesoReunion` compara
@@ -227,7 +227,7 @@ dispositivo/emulador real con micrófono: solo verificado que el flujo de
 permisos y errores no rompe la app (en este entorno de desarrollo no hay
 hardware de audio).
 
-`EtiquetasController` (módulo `etiquetas`, ADR-011), todo requiere sesión y solo ve lo propio:
+`EtiquetasController` (módulo `etiquetas`, ADR-012), todo requiere sesión y solo ve lo propio:
 
 - `GET /api/etiquetas` → `[{id, nombre}]` por orden alfabético
 - `POST /api/etiquetas` → 201 `{id, nombre}` — body `{nombre}`; vacío o de más de 40

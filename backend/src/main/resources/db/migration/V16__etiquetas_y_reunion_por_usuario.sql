@@ -1,7 +1,7 @@
--- V16: etiquetas por usuario y dueño de la reunión (ADR-011). Fase de
+-- V16: etiquetas por usuario y dueño de la reunión (ADR-012). Fase de
 -- EXPANSIÓN: solo añade; no quita nada de lo que el backend actual usa.
 --
--- ADR-011 sustituye organización/equipo/membresía (ADR-003) por un modelo de
+-- ADR-012 sustituye organización/equipo/membresía (ADR-003) por un modelo de
 -- un solo usuario: la reunión pasa a ser de una persona (`usuario_id`) y se
 -- agrupa con etiquetas que esa persona crea. Quitar `organizacion_id`, el
 -- trigger de alta y las políticas RLS de Storage cambia a la vez lo que el

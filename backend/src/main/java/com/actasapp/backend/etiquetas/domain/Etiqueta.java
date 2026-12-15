@@ -4,7 +4,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * Etiqueta propia de un usuario para agrupar sus reuniones (ADR-011). Objeto de
+ * Etiqueta propia de un usuario para agrupar sus reuniones (ADR-012). Objeto de
  * dominio puro: la unicidad del nombre entre las etiquetas del usuario la
  * comprueba el servicio con el repositorio, porque necesita conocer las demás.
  */

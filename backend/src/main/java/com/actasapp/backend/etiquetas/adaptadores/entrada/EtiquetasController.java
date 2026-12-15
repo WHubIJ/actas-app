@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Adaptador de entrada: solo traduce HTTP a {@link GestionarEtiquetasUseCase} (ADR-011). */
+/** Adaptador de entrada: solo traduce HTTP a {@link GestionarEtiquetasUseCase} (ADR-012). */
 @RestController
 @RequestMapping("/api")
 public class EtiquetasController {

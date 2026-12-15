@@ -37,7 +37,7 @@ el `CLAUDE.md` raíz); las referencias visuales están en `design/` en la raíz 
   pantalla nueva con versión web se monta dentro de él.
 - `src/screens/` — una pantalla por archivo:
   - `LoginScreen` — inicio de sesión con email/contraseña o Google.
-  - `RegistroScreen` — alta de cuenta en un solo paso (nombre, email, contraseña y teléfono opcional; sin organización, ADR-011).
+  - `RegistroScreen` — alta de cuenta en un solo paso (nombre, email, contraseña y teléfono opcional; sin organización, ADR-012).
   - `RecuperarContrasenaScreen` — envía el enlace de recuperación por email.
   - `NuevaContrasenaScreen` — fija la nueva contraseña tras abrir el enlace (pasos 3 y 4
     del flujo del kit; los pasos 1 y 2 viven en `RecuperarContrasenaScreen`); vive fuera de los stacks.
@@ -63,7 +63,7 @@ el `CLAUDE.md` raíz); las referencias visuales están en `design/` en la raíz 
     derivadas de la lista, tema (Sistema / Claro / Oscuro), interruptor de
     notificaciones, idioma (informativo), gestión de etiquetas (`GestionEtiquetas`, solo con
     backend) y cierre de sesión.
-  - Etiquetas (ADR-011): `services/useEtiquetas.tsx` (`ProveedorEtiquetas` sobre el navegador),
+  - Etiquetas (ADR-012): `services/useEtiquetas.tsx` (`ProveedorEtiquetas` sobre el navegador),
     `utils/etiquetas.ts` y `utils/filtrosReuniones.ts` (lógica pura), y los componentes
     `EtiquetasReunion`, `SelectorEtiquetas`, `FiltroEtiquetas`, `EtiquetasDeActa`. El filtro por
     etiqueta es cliente: cruza `GET /api/reuniones` con `GET /api/etiquetas/por-reunion`.

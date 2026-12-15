@@ -15,7 +15,7 @@ export interface Reunion {
   participantes?: string[];
 }
 
-/** Etiqueta propia del usuario para agrupar sus reuniones (ADR-011). */
+/** Etiqueta propia del usuario para agrupar sus reuniones (ADR-012). */
 export interface Etiqueta {
   id: string;
   nombre: string;

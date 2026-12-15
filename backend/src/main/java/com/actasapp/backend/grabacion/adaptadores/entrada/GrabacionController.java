@@ -59,7 +59,7 @@ public class GrabacionController {
      * Convocatoria de una reunión programada (ADR-008). `fecha` es obligatoria
      * (`yyyy-MM-dd`); `hora` opcional (`HH:mm`); el resto como en
      * {@link NuevaReunionRequest}. El dueño es siempre el usuario autenticado
-     * (ADR-011), nunca un dato del body.
+     * (ADR-012), nunca un dato del body.
      */
     public record ReunionProgramadaRequest(LocalDate fecha, LocalTime hora, String lugar,
                                            String titulo, List<String> participantes) {}
@@ -82,7 +82,7 @@ public class GrabacionController {
      * endpoint tiene que funcionar con una petición vacía. Rellenar los huecos es
      * trabajo del adaptador (traducir la petición), no del caso de uso.
      *
-     * El dueño es siempre el usuario autenticado (ADR-011).
+     * El dueño es siempre el usuario autenticado (ADR-012).
      */
     @PostMapping
     public Map<String, UUID> iniciar(@RequestBody(required = false) NuevaReunionRequest req,

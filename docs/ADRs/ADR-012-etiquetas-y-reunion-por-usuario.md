@@ -1,4 +1,4 @@
-# ADR-011: Etiquetas por usuario y reunión de un solo dueño (sustituye el multi-tenant de ADR-003)
+# ADR-012: Etiquetas por usuario y reunión de un solo dueño (sustituye el multi-tenant de ADR-003)
 
 **Sprint**: 1 (decidido antes de abrir la beta, mientras migrar datos es barato)
 **Estado**: Aceptado. Backend refactorizado y migraciones V16 (expansión) y V17 (contracción) escritas; el frontend y la reverificación en vivo del aislamiento siguen pendientes
