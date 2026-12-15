@@ -90,7 +90,7 @@ siguiente es el historial de los fixes hechos con el modelo anterior: dónde dic
 `reunion.getUsuarioId()` con el del JWT (`VerificarAccesoReunionTest`); el fallback a una
 organización por defecto y el trigger que creaba organizaciones ya no existen, lo que
 cierra de raíz el Hallazgo 2. La política RLS del bucket `meeting_audio` pasó a
-`public.es_dueno_de_reunion_del_objeto(name)` (V17). **Pendiente:** reverificar en vivo con
+`public.es_dueno_de_reunion_del_objeto(name)` (V17). V18 le quita `EXECUTE` a `anon` y a `PUBLIC` (a `authenticated` se lo deja: las políticas de Storage la evalúan con ese rol) y cierra del todo `gestionar_alta_usuario()`, que solo necesita el trigger. **Pendiente:** reverificar en vivo con
 dos usuarios reales que uno no lista, lee ni borra el audio del otro, como se hizo en la
 auditoría.
 
