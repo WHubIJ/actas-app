@@ -143,7 +143,7 @@ Las decisiones técnicas se documentan en `docs/ADRs/`.
 
 - **ADR-001**: Elección de stack (Spring Boot + Supabase + React)
 - **ADR-002**: Arquitectura Hexagonal + Modular Monolito
-- **ADR-003**: ~~Modelo multi-tenant (organización/equipo/membresía)~~, sustituido por ADR-011; mantiene el pivote de producto a MeetingAI
+- **ADR-003**: ~~Modelo multi-tenant (organización/equipo/membresía)~~, sustituido por ADR-012; mantiene el pivote de producto a MeetingAI
 - **ADR-004**: Migraciones de esquema versionadas con Flyway
 - **ADR-005**: Autenticación vía Supabase Auth (sustituye la de ADR-001); el backend valida el JWT, no lo emite
 - **ADR-006**: Mistral (Voxtral + resumen) para transcripción y resumen (sustituye Whisper/OpenAI de ADR-001)
@@ -152,7 +152,7 @@ Las decisiones técnicas se documentan en `docs/ADRs/`.
 - **ADR-009**: Build nativo de Android en local (APK release autónomo, `android/` generado y sin versionar), además de Expo Go
 - **ADR-010**: Revisión del acta: editar o dar por buena la versión de la IA guarda una versión nueva (`origen` IA/REVISADO), sin sobrescribir; el estado borrador/revisada se deriva de la última
 - **ADR-011**: No aplicar autorización por rol ni invitación de miembros; el producto se centra en grabar y generar actas
-- **ADR-012**: Etiquetas por usuario y reunión de un solo dueño; sustituye el multi-tenant organización/equipo/membresía de ADR-003 (migración en dos fases: V16 expande, V17 contrae; backend ya refactorizado, frontend pendiente)
+- **ADR-012**: Etiquetas por usuario y reunión de un solo dueño; sustituye el multi-tenant organización/equipo/membresía de ADR-003 (migración en dos fases: V16 expande, V17 contrae; backend y frontend ya refactorizados)
 
 **Directiva del Asistente de IA:** al discutir arquitectura o tomar decisiones técnicas,
 siempre haz referencia a los ADRs relevantes. Si se toma una nueva decisión arquitectónica
