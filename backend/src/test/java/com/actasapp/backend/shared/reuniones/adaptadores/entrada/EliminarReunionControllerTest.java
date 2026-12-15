@@ -55,7 +55,7 @@ class EliminarReunionControllerTest {
         Jwt jwt = Jwt.withTokenValue("t").header("alg", "none").subject(usuarioId.toString()).build();
         SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
         when(verificarAcceso.verificar(reunionId, usuarioId))
-                .thenReturn(new Reunion(reunionId, UUID.randomUUID(), null, LocalDate.of(2026, 11, 12)));
+                .thenReturn(new Reunion(reunionId, UUID.randomUUID(), LocalDate.of(2026, 11, 12)));
     }
 
     @AfterEach
@@ -89,7 +89,7 @@ class EliminarReunionControllerTest {
     }
 
     @Test
-    void reunionDeOtraOrganizacionDaElMismo400QueNoEncontradaSinBorrar() throws Exception {
+    void reunionDeOtroUsuarioDaElMismo400QueNoEncontradaSinBorrar() throws Exception {
         UUID ajena = UUID.randomUUID();
         when(verificarAcceso.verificar(ajena, usuarioId))
                 .thenThrow(new IllegalArgumentException("Reunión no encontrada: " + ajena));

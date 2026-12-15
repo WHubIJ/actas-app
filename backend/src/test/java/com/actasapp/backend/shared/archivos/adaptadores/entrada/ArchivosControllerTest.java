@@ -44,7 +44,7 @@ class ArchivosControllerTest {
 
     ArchivosControllerTest() {
         when(verificarAcceso.verificar(reunionId, usuarioId))
-                .thenReturn(new Reunion(reunionId, UUID.randomUUID(), null, fecha));
+                .thenReturn(new Reunion(reunionId, UUID.randomUUID(), fecha));
     }
 
     @Test
@@ -70,7 +70,7 @@ class ArchivosControllerTest {
     }
 
     @Test
-    void reunionDeOtraOrganizacionNoLlegaAGenerarNada() {
+    void reunionDeOtroUsuarioNoLlegaAGenerarNada() {
         UUID ajena = UUID.randomUUID();
         when(verificarAcceso.verificar(ajena, usuarioId)).thenThrow(new IllegalArgumentException("Reunión no encontrada"));
 
@@ -121,7 +121,7 @@ class ArchivosControllerTest {
     }
 
     @Test
-    void enlaceDeReunionDeOtraOrganizacionNoCreaEnlace() {
+    void enlaceDeReunionDeOtroUsuarioNoCreaEnlace() {
         UUID ajena = UUID.randomUUID();
         when(verificarAcceso.verificar(ajena, usuarioId)).thenThrow(new IllegalArgumentException("Reunión no encontrada"));
 

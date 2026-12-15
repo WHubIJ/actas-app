@@ -13,10 +13,10 @@ import java.util.UUID;
  */
 public interface ConsultarReunionesUseCase {
 
-    List<Reunion> listarFinalizadasPorOrganizacion(UUID organizacionId);
+    List<Reunion> listarFinalizadasPorUsuario(UUID usuarioId);
 
     /** De la más próxima a la más lejana. */
-    List<Reunion> listarProgramadasPorOrganizacion(UUID organizacionId);
+    List<Reunion> listarProgramadasPorUsuario(UUID usuarioId);
 
     Reunion buscarPorId(UUID reunionId);
 }

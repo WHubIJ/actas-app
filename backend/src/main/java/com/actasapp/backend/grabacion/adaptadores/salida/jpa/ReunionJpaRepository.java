@@ -8,5 +8,5 @@ import java.util.UUID;
 /** Interfaz técnica de Spring Data. No confundir con el puerto ReunionRepositorioPuerto. */
 public interface ReunionJpaRepository extends JpaRepository<ReunionJpaEntity, UUID> {
 
-    List<ReunionJpaEntity> findByOrganizacionIdOrderByFechaDesc(UUID organizacionId);
+    List<ReunionJpaEntity> findByUsuarioIdOrderByFechaDesc(UUID usuarioId);
 }

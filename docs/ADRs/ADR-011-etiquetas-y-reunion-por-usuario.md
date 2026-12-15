@@ -1,7 +1,7 @@
 # ADR-011: Etiquetas por usuario y reunión de un solo dueño (sustituye el multi-tenant de ADR-003)
 
 **Sprint**: 1 (decidido antes de abrir la beta, mientras migrar datos es barato)
-**Estado**: Aceptado. Migración V16 (expansión) escrita; el refactor del backend y V17 (contracción) están pendientes
+**Estado**: Aceptado. Backend refactorizado y migraciones V16 (expansión) y V17 (contracción) escritas; el frontend y la reverificación en vivo del aislamiento siguen pendientes
 **Propietario**: Wisdom Imade Isibor
 **Fecha**: 2026-12-15
 **Sustituye a**: ADR-003 (modelo organización/equipo/membresía). El pivote de producto a MeetingAI de ADR-003 se mantiene
@@ -60,7 +60,7 @@ desplegar cada uno sin romper producción:
    reuniones pasa a ser una etiqueta de su dueño. Un trigger puente
    (`reunion_asignar_usuario`) rellena `usuario_id` en los inserts del backend
    actual, que aún no lo envía.
-2. **V17 (pendiente, junto con el refactor del backend).** Elimina el trigger
+2. **V17 (escrita, va en el mismo despliegue que el refactor del backend).** Aborta si queda alguna reunión sin `usuario_id` (no decide por ti qué datos se tiran). Elimina el trigger
    puente, `organizacion_id`, equipos y organizaciones; pone `usuario_id NOT NULL`;
    `gestionar_alta_usuario()` deja de crear organización; `es_miembro_de_reunion_del_objeto`
    (V12) pasa a comprobar `r.usuario_id = auth.uid()`.

@@ -51,15 +51,15 @@ public class GestorGrabacionService implements IniciarReunionUseCase, ProgramarR
     }
 
     @Override
-    public UUID iniciarReunion(UUID organizacionId, UUID equipoId, LocalDate fecha, String titulo, List<String> participantes) {
-        Reunion reunion = new Reunion(UUID.randomUUID(), organizacionId, equipoId, fecha, titulo, participantes);
+    public UUID iniciarReunion(UUID usuarioId, LocalDate fecha, String titulo, List<String> participantes) {
+        Reunion reunion = new Reunion(UUID.randomUUID(), usuarioId, fecha, titulo, participantes);
         return reunionRepositorio.guardar(reunion).getId();
     }
 
     @Override
-    public UUID programarReunion(UUID organizacionId, UUID equipoId, LocalDate fecha, LocalTime hora, String lugar,
+    public UUID programarReunion(UUID usuarioId, LocalDate fecha, LocalTime hora, String lugar,
                                  String titulo, List<String> participantes) {
-        Reunion reunion = Reunion.programar(UUID.randomUUID(), organizacionId, equipoId, fecha, hora, lugar, titulo, participantes);
+        Reunion reunion = Reunion.programar(UUID.randomUUID(), usuarioId, fecha, hora, lugar, titulo, participantes);
         return reunionRepositorio.guardar(reunion).getId();
     }
 
@@ -104,15 +104,15 @@ public class GestorGrabacionService implements IniciarReunionUseCase, ProgramarR
     }
 
     @Override
-    public List<Reunion> listarFinalizadasPorOrganizacion(UUID organizacionId) {
-        return reunionRepositorio.buscarPorOrganizacion(organizacionId).stream()
+    public List<Reunion> listarFinalizadasPorUsuario(UUID usuarioId) {
+        return reunionRepositorio.buscarPorUsuario(usuarioId).stream()
                 .filter(Reunion::isFinalizada)
                 .toList();
     }
 
     @Override
-    public List<Reunion> listarProgramadasPorOrganizacion(UUID organizacionId) {
-        return reunionRepositorio.buscarPorOrganizacion(organizacionId).stream()
+    public List<Reunion> listarProgramadasPorUsuario(UUID usuarioId) {
+        return reunionRepositorio.buscarPorUsuario(usuarioId).stream()
                 .filter(Reunion::estaProgramada)
                 .sorted(MAS_PROXIMA_PRIMERO)
                 .toList();

@@ -14,7 +14,7 @@ Web y móvil pesan igual (confirmado el 28-11-2026). Una sola app Expo (React Na
 
 El resto de la junta hoy solo recibe el acta por WhatsApp, Gmail, Telegram u otro canal. La aprobación por miembros aparece en el kit de diseño pero no existe en el dominio (ver Capabilities).
 
-Quien contrata es la organización: iglesias (vertical piloto), asociaciones, ONGs, cooperativas y pequeñas empresas con reuniones periódicas de un órgano de gobierno.
+Quien contrata es el secretario o secretaria de la organización: iglesias (vertical piloto), asociaciones, ONGs, cooperativas y pequeñas empresas con reuniones periódicas de un órgano de gobierno.
 
 ## Product Purpose
 
@@ -40,7 +40,7 @@ MeetingAI graba reuniones de junta, las transcribe y genera con IA un acta que s
 **Confirmado en el código:**
 
 - Autenticación con Supabase Auth (email y contraseña, Google). La autorización por rol está fuera del Sprint 1.
-- Modelo multi-tenant organización / equipo / membresía (ADR-003).
+- Reunión de un solo dueño, agrupada con etiquetas propias (ADR-011, sustituye al multi-tenant de ADR-003).
 - Reuniones programadas con calendario mensual como vista principal (ADR-008).
 - Transcripción con Mistral Voxtral y combinación de clips con IA, no por concatenación; máximo 3 intentos antes de `FALLIDA` (ADR-006).
 - Resumen solo cuando el usuario lo pide, nunca automático.
@@ -49,7 +49,7 @@ MeetingAI graba reuniones de junta, las transcribe y genera con IA un acta que s
 
 **Dibujado en el kit pero sin dominio (no se simula en la UI):** decisiones votadas, tareas con asignado, aprobación por miembros, cargos, gestión de equipos, "Enviar a aprobación" y "Subir audio". `Tareas` y `Equipos` muestran un vacío honesto. Ampliar el dominio es una decisión de producto con su ADR.
 
-**Terminología:** reunión, clip, transcripción, resumen, acta, organización, equipo. Estados del kit: Programada, Grabando, Procesando, Revisar, En aprobación, Aprobada, Enviada; solo existen en el dominio los que tienen respaldo real.
+**Terminología:** reunión, clip, transcripción, resumen, acta, etiqueta. Estados del kit: Programada, Grabando, Procesando, Revisar, En aprobación, Aprobada, Enviada; solo existen en el dominio los que tienen respaldo real.
 
 ## Brand Commitments
 

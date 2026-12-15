@@ -1,6 +1,6 @@
 # Modelo de dominio
 
-Definido durante el "grooming" del Sprint 1 y actualizado con ADR-003 (multi-tenant),
+Definido durante el "grooming" del Sprint 1 y actualizado con ADR-011 (reunión por usuario y etiquetas, que sustituye al multi-tenant de ADR-003),
 ADR-005 (identidad en Supabase Auth), ADR-008 (reuniones programadas) y las migraciones
 Flyway `V1`–`V14`
 (`backend/src/main/resources/db/migration/`).
@@ -10,41 +10,35 @@ Los objetos de dominio viven en `backend/src/main/java/com/actasapp/backend/<mod
 aparte en `<modulo>/adaptadores/salida/jpa/`; el esquema real lo definen las migraciones,
 no las entidades (`ddl-auto: validate`).
 
-## Tenancy: organización, equipo y membresía (ADR-003)
+## Dueño y etiquetas (ADR-011, sustituye al multi-tenant de ADR-003)
 
 ```
-organizacion → membresia (usuario + rol OWNER/ADMIN/MIEMBRO)
-             → equipo (opcional) → miembro_equipo (usuario + rol LIDER/MIEMBRO)
+auth.users (Supabase Auth) → perfil
+                           → reunion (usuario_id = dueño)
+                           → etiqueta → reunion_etiqueta ← reunion
 ```
 
-- **`organizacion`**: `nombre`, `plan` (por defecto `FREE`), `creadaEn`. Es el tenant:
-  el aislamiento por organización es el control de acceso del backend.
-- **`membresia`**: une un usuario con una organización y un `rol`. Única por
-  (organización, usuario); como máximo un `OWNER` por organización.
-- **`equipo`**: pertenece a una organización. `miembro_equipo` lo une a usuarios con rol
-  `LIDER` o `MIEMBRO`. Hoy solo existen como tablas: no tienen entidad JPA ni lógica.
-- **`perfil`**: datos propios del usuario que `auth.users` no guarda (`nombre`, `telefono`).
 - **Identidad (ADR-005)**: no hay tabla de usuarios propia. `usuarioId` es el
   `auth.users.id` (UUID) de Supabase Auth, tomado del claim `sub` del JWT.
-- **Alta de usuario**: un trigger de Postgres sobre `auth.users`
-  (`gestionar_alta_usuario()`, V3, corregido en V10 y V11) crea el `perfil`, una
-  `organizacion` propia (con el nombre indicado al registrarse, o uno genérico derivado
-  del email) y una `membresia` `OWNER`. Toda alta tiene organización propia.
-- **Organización por defecto**: V2 siembra una organización con id fijo
-  (`actas-app.organizacion-por-defecto-id`) para datos anteriores al trigger. Es solo
-  una red de seguridad; no debería asignarse a altas nuevas.
-- La aplicación de permisos por rol queda pendiente de un ADR posterior; el modelo
-  de datos ya los contempla.
-- Las entidades JPA de `organizacion`, `membresia` y `perfil` viven en
-  `shared/identidad/` (no pertenecen a ningún módulo de épica).
+- **Dueño**: toda reunión es de un usuario (`reunion.usuario_id`, obligatorio). El
+  aislamiento por usuario es el control de acceso del backend; no hay organizaciones,
+  equipos ni roles.
+- **`perfil`**: datos propios del usuario que `auth.users` no guarda (`nombre`,
+  `telefono`). Lo crea el trigger `gestionar_alta_usuario()` al registrarse (V3, V10 y,
+  desde V17, solo el perfil).
+- **`etiqueta`**: del usuario, con `nombre` de 1 a 40 caracteres, único por usuario sin
+  distinguir mayúsculas ni espacios de borde. Sirve para agrupar y filtrar reuniones.
+- **`reunion_etiqueta`**: relación N a N. Dos claves foráneas compuestas contra
+  `(id, usuario_id)` impiden etiquetar con la etiqueta de otra persona. Borrar la
+  reunión o la etiqueta borra la relación, nunca la otra parte.
+- Las entidades JPA de `perfil` viven en `shared/identidad/`; las de etiquetas, en
+  `etiquetas/adaptadores/salida/jpa/`.
 
 ## Reunión (`grabacion`)
 
 Una reunión de junta directiva, grabada o convocada para grabarse (ADR-008).
 
-- `organizacionId` — obligatorio (FK a `organizacion`)
-- `equipoId` — opcional; la FK compuesta (`equipo_id`, `organizacion_id`) garantiza que
-  el equipo es de la misma organización
+- `usuarioId` — obligatorio: el dueño (FK a `auth.users`, V16 y V17)
 - `fecha` — la convocada por el usuario; grabar otro día no la cambia
 - `hora`, `lugar` — opcionales (V14); solo los fija quien programa
 - `titulo` — opcional, capturado a mano antes de grabar o al programar
@@ -137,7 +131,7 @@ se protege con un token aleatorio y su caducidad, no con JWT.
 - Revisar el acta guarda una versión nueva (`REVISADO`) sobre la actual; solo se revisa un
   resumen que ya existe y el texto no puede quedar vacío. Regenerar con IA después
   devuelve el acta a borrador sin borrar la revisada (ADR-010)
-- Todo endpoint con un `reunionId` verifica que la reunión pertenece a la organización
-  del usuario autenticado
-- El audio sube directo a Supabase Storage; sus políticas RLS (V12) solo dejan operar a
-  miembros de la organización dueña de la reunión
+- Todo endpoint con un `reunionId` verifica que la reunión es del usuario
+  autenticado
+- El audio sube directo a Supabase Storage; sus políticas RLS (V12, V17) solo dejan operar al
+  dueño de la reunión

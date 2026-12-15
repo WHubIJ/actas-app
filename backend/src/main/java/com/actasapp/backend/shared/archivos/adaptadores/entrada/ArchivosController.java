@@ -35,7 +35,7 @@ import java.util.UUID;
  * adaptadores internos), no al revés.
  *
  * Sin puerto/adaptador propio ni servicio de por medio a propósito (mismo
- * criterio que `ResolverOrganizacionUsuario`): no hay regla de negocio aquí,
+ * criterio que `CuentaController`): no hay regla de negocio aquí,
  * solo una comprobación de qué combinación está disponible hoy y delegar.
  *
  * `RESUMEN` se sirve en los 3 formatos (MARKDOWN, PDF, WORD — ver

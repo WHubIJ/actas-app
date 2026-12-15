@@ -19,11 +19,8 @@ public class ReunionJpaEntity {
     @Id
     private UUID id;
 
-    @Column(name = "organizacion_id", nullable = false)
-    private UUID organizacionId;
-
-    @Column(name = "equipo_id")
-    private UUID equipoId;
+    @Column(name = "usuario_id", nullable = false)
+    private UUID usuarioId;
 
     @Column(nullable = false)
     private LocalDate fecha;
@@ -46,11 +43,10 @@ public class ReunionJpaEntity {
 
     protected ReunionJpaEntity() {} // requerido por JPA
 
-    public ReunionJpaEntity(UUID id, UUID organizacionId, UUID equipoId, LocalDate fecha, LocalTime hora, String lugar,
+    public ReunionJpaEntity(UUID id, UUID usuarioId, LocalDate fecha, LocalTime hora, String lugar,
                             boolean programada, boolean finalizada, String titulo) {
         this.id = id;
-        this.organizacionId = organizacionId;
-        this.equipoId = equipoId;
+        this.usuarioId = usuarioId;
         this.fecha = fecha;
         this.hora = hora;
         this.lugar = lugar;
@@ -60,8 +56,7 @@ public class ReunionJpaEntity {
     }
 
     public UUID getId() { return id; }
-    public UUID getOrganizacionId() { return organizacionId; }
-    public UUID getEquipoId() { return equipoId; }
+    public UUID getUsuarioId() { return usuarioId; }
     public LocalDate getFecha() { return fecha; }
     public LocalTime getHora() { return hora; }
     public String getLugar() { return lugar; }

@@ -59,20 +59,14 @@ sin que `grabacion` necesite conocer la existencia de `transcripcion`.
 
 El detalle por módulo está en `backend/CLAUDE.md`.
 
-## Modelo multi-tenant y pivote a MeetingAI (ADR-003)
+## Reunión por usuario y etiquetas (ADR-011, sustituye a ADR-003)
 
-`Reunion.iglesia` (String) se reemplaza por una relación real a `organizacion`,
-con `equipo` opcional dentro de ella:
-
-```
-organizacion → membresia (usuario de Supabase Auth + rol OWNER/ADMIN/MIEMBRO)
-             → equipo (opcional) → miembro_equipo (rol LIDER/MIEMBRO)
-```
-
-El producto se renombra a **MeetingAI**: cualquier organización con reuniones
-periódicas es cliente potencial, no solo iglesias (que quedan como vertical
-piloto). La lógica de aplicación de permisos por rol queda pendiente de un ADR
-posterior; el modelo de datos ya la contempla.
+El modelo organización / equipo / membresía de ADR-003 se retira: nunca tuvo más de un
+miembro por organización. La reunión es de un usuario (`reunion.usuario_id`) y se agrupa
+con etiquetas que ese usuario crea (`etiqueta`, `reunion_etiqueta`). El producto sigue
+siendo **MeetingAI**: cualquier organización con reuniones periódicas es cliente
+potencial, con iglesias como vertical piloto; quien usa la app es el secretario o
+secretaria. Migración en dos fases (V16 expande, V17 contrae).
 
 ## Migraciones con Flyway (ADR-004)
 
