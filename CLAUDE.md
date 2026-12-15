@@ -152,6 +152,7 @@ Las decisiones técnicas se documentan en `docs/ADRs/`.
 - **ADR-008**: Reuniones programadas (hora y lugar opcionales, estado derivado) y la pestaña Reuniones con el calendario como vista principal
 - **ADR-009**: Build nativo de Android en local (APK release autónomo, `android/` generado y sin versionar), además de Expo Go
 - **ADR-010**: Revisión del acta: editar o dar por buena la versión de la IA guarda una versión nueva (`origen` IA/REVISADO), sin sobrescribir; el estado borrador/revisada se deriva de la última
+- **ADR-011**: Etiquetas por usuario y reunión de un solo dueño; sustituye el multi-tenant organización/equipo/membresía de ADR-003 (migración en dos fases: V16 escrita, V17 pendiente con el refactor del backend)
 
 **Directiva del Asistente de IA:** al discutir arquitectura o tomar decisiones técnicas,
 siempre haz referencia a los ADRs relevantes. Si se toma una nueva decisión arquitectónica
