@@ -6,6 +6,7 @@ import { Text, Button, Aviso, EstadoVacio } from '../../components/ui';
 import { MarcoPagina } from './MarcoPagina';
 import { Buscador } from './Buscador';
 import { ChipsFiltro } from './ChipsFiltro';
+import { FiltroEtiquetas } from './FiltroEtiquetas';
 import { TablaReuniones, TablaReunionesEsqueleto } from './TablaReuniones';
 import { ConfirmarEliminarReunion } from './ConfirmarEliminarReunion';
 import { useBuscadorGlobal } from './busquedaGlobal';
@@ -117,6 +118,7 @@ export function ContenidoTablaReuniones({ lista, filtros, vacio, onAbrir }: Prop
               style={{ flexGrow: 0 }}
             />
           </View>
+          <FiltroEtiquetas activa={lista.etiquetaFiltro} onSeleccionar={lista.setEtiquetaFiltro} style={{ marginTop: t.spacing[2] }} />
 
           {(lista.errorEliminar || (lista.errorCarga && lista.todas !== null)) && (
             <View style={{ gap: t.spacing[2], marginTop: t.spacing[4] }}>

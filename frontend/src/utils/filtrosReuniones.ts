@@ -69,13 +69,27 @@ function cumpleFiltro(acta: ActaResumen, filtro: IdFiltroReuniones, hoy: Date): 
   }
 }
 
+/** Sin `etiquetaId` no se filtra por etiqueta. Se combina con búsqueda y filtro: las tres condiciones a la vez. */
+export function tieneEtiqueta(acta: ActaResumen, etiquetaId: string | null): boolean {
+  return etiquetaId === null || (acta.etiquetaIds ?? []).includes(etiquetaId);
+}
+
 export function filtrarReuniones(
   actas: ReadonlyArray<ActaResumen>,
   busqueda: string,
   filtro: IdFiltroReuniones,
   hoy: Date,
+  etiquetaId: string | null = null,
 ): ActaResumen[] {
-  return actas.filter((a) => cumpleFiltro(a, filtro, hoy) && coincideBusqueda(a, busqueda));
+  return actas.filter((a) => cumpleFiltro(a, filtro, hoy) && coincideBusqueda(a, busqueda) && tieneEtiqueta(a, etiquetaId));
+}
+
+/** Cruza la lista con las asignaciones del backend. Una reunión sin etiquetas queda con la lista vacía, no sin campo. */
+export function conEtiquetas(
+  actas: ReadonlyArray<ActaResumen>,
+  asignaciones: Readonly<Record<string, ReadonlyArray<string>>>,
+): ActaResumen[] {
+  return actas.map((a) => ({ ...a, etiquetaIds: [...(asignaciones[a.id] ?? [])] }));
 }
 
 export interface GrupoReuniones {
@@ -139,6 +153,15 @@ export interface SinResultados {
   descripcion: string;
   /** `ampliar` quita el filtro y conserva la búsqueda; `limpiar` borra la búsqueda. */
   accion: { tipo: 'ampliar' | 'limpiar'; titulo: string };
+}
+
+/** "Sin resultados" cuando hay una etiqueta elegida: la acción las quita todas (etiqueta, filtro y búsqueda). */
+export function textoSinResultadosDeEtiqueta(nombreEtiqueta: string, busqueda: string, sustantivo: Sustantivo): SinResultados {
+  const termino = busqueda.trim();
+  const descripcion = termino
+    ? `Ninguna ${sustantivo} con la etiqueta "${nombreEtiqueta}" coincide con "${termino}".`
+    : `No hay ${PLURAL[sustantivo]} con la etiqueta "${nombreEtiqueta}" y los filtros elegidos.`;
+  return { descripcion, accion: { tipo: 'ampliar', titulo: 'Quitar filtros' } };
 }
 
 /**

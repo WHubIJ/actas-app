@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { User, Mail, Building, Phone, MailCheck } from 'lucide-react-native';
+import { User, Mail, Phone, MailCheck } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import {
   Text,
@@ -12,7 +12,6 @@ import {
   Aviso,
   PantallaCarga,
   LogoGoogle,
-  PasosAuth,
   GlifoAuth,
   MarcoAuth,
   EncabezadoAuth,
@@ -31,8 +30,8 @@ function mensajeError(err: unknown, porDefecto: string): string {
   return porDefecto;
 }
 
-/** `cuenta` y `organizacion` son los dos pasos; `correo` es el aviso de que falta confirmar el email. */
-type Paso = 'cuenta' | 'organizacion' | 'correo';
+/** `cuenta` es el formulario; `correo` es el aviso de que falta confirmar el email. */
+type Paso = 'cuenta' | 'correo';
 
 export function RegistroScreen() {
   const t = useTheme();
@@ -43,7 +42,6 @@ export function RegistroScreen() {
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [organizacionNombre, setOrganizacionNombre] = useState('');
   const [telefono, setTelefono] = useState('');
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,38 +54,32 @@ export function RegistroScreen() {
   const tamano = esEscritorio ? 'lg' : 'xl';
   const puedeContinuar = email.trim().length > 0 && Array.from(password).length >= LONGITUD_MINIMA_CONTRASENA;
 
-  const continuar = useCallback(() => {
+  const crearCuenta = useCallback(async () => {
     if (!esCorreoValido(email)) {
-      setErrorCorreo('Escribe un correo válido, como nombre@organizacion.org.');
+      setErrorCorreo('Escribe un correo válido, como nombre@correo.com.');
       return;
     }
     setErrorCorreo(null);
-    setPaso('organizacion');
-  }, [email]);
-
-  const crearCuenta = useCallback(async () => {
     setError(null);
     setCargando(true);
     try {
-      await registrarse(email.trim(), password, { nombre: nombre.trim(), organizacionNombre: organizacionNombre.trim(), telefono: telefono.trim() });
+      await registrarse(email.trim(), password, { nombre: nombre.trim(), telefono: telefono.trim() });
       // Con confirmación de email activada, signUp no deja sesión iniciada
       // todavía: se explica qué falta en vez de fingir que ya se puede entrar.
       setPaso('correo');
     } catch (err) {
-      // Estos dos fallos son de datos del primer paso: se corrigen allí.
+      // Estos dos fallos son de un campo concreto: se marcan en él.
       if (err instanceof ErrorAuth && err.codigo === 'EMAIL_YA_REGISTRADO') {
         setErrorCorreo('Ya existe una cuenta con ese correo. Inicia sesión o recupera la contraseña.');
-        setPaso('cuenta');
       } else if (err instanceof ErrorAuth && err.codigo === 'CONTRASENA_DEBIL') {
         setErrorPassword(err.message);
-        setPaso('cuenta');
       } else {
         setError(mensajeError(err, 'Algo ha ido mal. Inténtalo de nuevo.'));
       }
     } finally {
       setCargando(false);
     }
-  }, [email, password, nombre, organizacionNombre, telefono]);
+  }, [email, password, nombre, telefono]);
 
   // Google no pide nada aparte: si el email no existe, Supabase crea la cuenta igual que con signUp.
   const continuarConGoogle = useCallback(async () => {
@@ -128,50 +120,16 @@ export function RegistroScreen() {
     );
   }
 
-  const enOrganizacion = paso === 'organizacion';
-  // En escritorio el paso 1 no tiene a dónde volver (es la propia pantalla de acceso); en móvil sí, como en el kit.
-  const volver = enOrganizacion
-    ? { etiqueta: 'Atrás', onPress: () => setPaso('cuenta') }
-    : esEscritorio
-      ? undefined
-      : { etiqueta: 'Atrás', onPress: () => navigation.navigate('Login') };
+  // En escritorio no hay a dónde volver (es la propia pantalla de acceso); en móvil sí, como en el kit.
+  const volver = esEscritorio ? undefined : { etiqueta: 'Atrás', onPress: () => navigation.navigate('Login') };
 
   return (
     <MarcoAuth anchoMax={420} volver={volver}>
-      <PasosAuth total={2} actual={enOrganizacion ? 2 : 1} etiqueta={enOrganizacion ? 'Tu organización' : 'Tu cuenta'} />
-      <EncabezadoAuth titulo="Crea tu cuenta">
-        {enOrganizacion
-          ? 'Opcional. Si la indicas, creamos el espacio de tu organización con tu cuenta como propietaria.'
-          : 'Empieza con tus datos. La organización, en el siguiente paso.'}
-      </EncabezadoAuth>
+      <EncabezadoAuth titulo="Crea tu cuenta">Empieza con tus datos. En un minuto tendrás tu primera acta.</EncabezadoAuth>
 
       {error && <Aviso tono="error" mensaje={error} onCerrar={() => setError(null)} />}
 
-      {enOrganizacion ? (
-        <>
-          <Input
-            label="Nombre de la organización (opcional)"
-            value={organizacionNombre}
-            onChangeText={setOrganizacionNombre}
-            placeholder="Ej. Iglesia Central de Palma"
-            autoComplete="organization"
-            icon={(c) => <Building size={18} color={c} strokeWidth={1.6} />}
-          />
-          <Input
-            label="Teléfono (opcional)"
-            value={telefono}
-            onChangeText={setTelefono}
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            placeholder="600 000 000"
-            icon={(c) => <Phone size={18} color={c} strokeWidth={1.6} />}
-          />
-          <View style={{ marginTop: esEscritorio ? t.spacing[2] : 'auto' }}>
-            <Button label={cargando ? 'Un momento…' : 'Crear cuenta'} size={tamano} fullWidth loading={cargando} onPress={crearCuenta} />
-          </View>
-        </>
-      ) : (
-        <>
+      <>
           <Input
             label="Nombre completo"
             value={nombre}
@@ -192,7 +150,7 @@ export function RegistroScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="email"
-            placeholder="nombre@organizacion.org"
+            placeholder="nombre@correo.com"
             icon={(c) => <Mail size={18} color={c} strokeWidth={1.6} />}
           />
           <CampoContrasena
@@ -207,8 +165,24 @@ export function RegistroScreen() {
             nueva
             medidor
           />
+          <Input
+            label="Teléfono (opcional)"
+            value={telefono}
+            onChangeText={setTelefono}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            placeholder="600 000 000"
+            icon={(c) => <Phone size={18} color={c} strokeWidth={1.6} />}
+          />
           <View style={{ marginTop: esEscritorio ? t.spacing[2] : t.spacing[4] }}>
-            <Button label="Continuar" size={tamano} fullWidth disabled={!puedeContinuar} onPress={continuar} />
+            <Button
+              label={cargando ? 'Un momento…' : 'Crear cuenta'}
+              size={tamano}
+              fullWidth
+              loading={cargando}
+              disabled={!puedeContinuar}
+              onPress={crearCuenta}
+            />
           </View>
 
           <SeparadorAuth texto="o" />
@@ -223,8 +197,7 @@ export function RegistroScreen() {
           />
 
           <PieEnlaceAuth pregunta="¿Ya tienes cuenta?" accion="Inicia sesión" onPress={() => navigation.navigate('Login')} disabled={cargando} />
-        </>
-      )}
+      </>
     </MarcoAuth>
   );
 }

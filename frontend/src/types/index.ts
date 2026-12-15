@@ -7,13 +7,18 @@ export type PlantillaResumen = 'ACTA_FORMAL' | 'RESUMEN_EJECUTIVO' | 'LISTA_ACUE
 
 export interface Reunion {
   id: string;
-  organizacionId: string;
-  equipoId?: string;
+  usuarioId: string;
   fecha: string;
   finalizada: boolean;
   /** Opcionales: capturados a mano en NuevaGrabacionScreen antes de grabar. */
   titulo?: string;
   participantes?: string[];
+}
+
+/** Etiqueta propia del usuario para agrupar sus reuniones (ADR-011). */
+export interface Etiqueta {
+  id: string;
+  nombre: string;
 }
 
 /**
@@ -46,7 +51,7 @@ export interface ClipAudio {
  * Proyección para la lista de "Mis actas".
  *
  * OJO: `titulo`, `participantes` y `duracionMinutos` NO existen todavía en el
- * backend — `Reunion` solo expone `organizacionId`, `equipoId`, `fecha` y
+ * backend — `Reunion` solo expone `usuarioId`, `fecha` y
  * `finalizada`. El diseño
  * los da por hechos, así que o se añaden al dominio de `grabacion` o la lista
  * tendrá que derivarlos (título a partir del resumen, participantes de la
@@ -66,6 +71,8 @@ export interface ActaResumen {
   duracionMinutos: number;
   participantes: string[];
   estadoTranscripcion: EstadoTranscripcion;
+  /** Ids de las etiquetas puestas por el usuario. No llega con la lista: se cruza con `GET /api/etiquetas/por-reunion`. */
+  etiquetaIds?: string[];
 }
 
 /** Una intervención dentro de la transcripción. */

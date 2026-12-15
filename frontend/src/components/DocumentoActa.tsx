@@ -10,8 +10,6 @@ import type { ActaDetalle, SeccionResumen } from '../types';
 interface Props {
   acta: Pick<ActaDetalle, 'titulo' | 'fecha' | 'duracionMinutos' | 'participantes'>;
   secciones: ReadonlyArray<SeccionResumen>;
-  /** Nombre de la organización si se conoce; sin él el encabezado dice solo "Acta". */
-  organizacion: string | null;
   amplio: boolean;
   /** Cuándo se revisó (ISO), o `null` si es el borrador de la IA (ADR-010). */
   revisadoEn: string | null;
@@ -22,7 +20,7 @@ interface Props {
  * `MinutesScreen.html`). Solo metadatos reales: el kit trae hora, lugar,
  * cargos y número de acta, que la reunión no guarda.
  */
-export function DocumentoActa({ acta, secciones, organizacion, amplio, revisadoEn }: Props) {
+export function DocumentoActa({ acta, secciones, amplio, revisadoEn }: Props) {
   const t = useTheme();
   const asistentes = acta.participantes.length > 0 ? acta.participantes.join(', ') : 'Sin registrar';
   const meta: ReadonlyArray<[string, string]> = [
@@ -45,7 +43,7 @@ export function DocumentoActa({ acta, secciones, organizacion, amplio, revisadoE
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.spacing[3], flexWrap: 'wrap' }}>
         <Text variant="overline" color="text2">
-          {organizacion ? `${organizacion} · Acta` : 'Acta'}
+          Acta
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing[1] + 2 }}>
           {revisadoEn ? (

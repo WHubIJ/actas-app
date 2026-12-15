@@ -13,7 +13,7 @@ import { ALTURA_FAB_SOBRESALIENTE } from '../components/TabBar';
 import { solicitarBusqueda } from '../components/busquedaGlobal';
 import { useCuenta } from '../services/useCuenta';
 import { useContadoresReuniones } from '../services/useListaReuniones';
-import { capitalizar, iniciales } from '../utils/formato';
+import { iniciales } from '../utils/formato';
 
 /** `.ma-org-mark` y la caja de búsqueda móvil de `MenuMobile`; el kit no los expone como tokens. */
 const LADO_MARCA_ORG = 40;
@@ -64,7 +64,7 @@ export function MasScreen() {
         </Text>
       )}
 
-      {cuenta && <TarjetaOrganizacion nombre={cuenta.organizacionNombre} plan={cuenta.plan} />}
+      {cuenta && <TarjetaUsuario nombre={nombreUsuario} email={cuenta.email} />}
 
       <Pressable
         onPress={buscar}
@@ -166,11 +166,8 @@ function Bloque({ children, style }: { children: React.ReactNode; style?: object
   );
 }
 
-/**
- * `.ma-org` sin el selector de organización del kit: hoy cada cuenta tiene una
- * sola organización y no hay API para cambiar, así que no lleva chevron ni hoja.
- */
-function TarjetaOrganizacion({ nombre, plan }: { nombre: string | null; plan: string | null }) {
+/** `.ma-org` del kit con los datos del usuario: ya no hay organización que mostrar (ADR-011). */
+function TarjetaUsuario({ nombre, email }: { nombre: string; email: string | null }) {
   const t = useTheme();
   return (
     <View
@@ -206,11 +203,13 @@ function TarjetaOrganizacion({ nombre, plan }: { nombre: string | null; plan: st
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text variant="titleSm" numberOfLines={1}>
-          {nombre ?? 'Personal'}
+          {nombre || 'Mi cuenta'}
         </Text>
-        <Text variant="caption" color="text2" numberOfLines={1}>
-          {nombre ? (plan ? `Plan ${capitalizar(plan)}` : 'Organización') : 'Sin organización'}
-        </Text>
+        {email && (
+          <Text variant="caption" color="text2" numberOfLines={1}>
+            {email}
+          </Text>
+        )}
       </View>
     </View>
   );

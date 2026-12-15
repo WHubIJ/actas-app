@@ -1,9 +1,12 @@
 import {
   agruparPorPeriodo,
   coincideBusqueda,
+  conEtiquetas,
   esDeEstaSemana,
   fechaCorta,
   filtrarReuniones,
+  textoSinResultadosDeEtiqueta,
+  tieneEtiqueta,
   textoSinResultados,
 } from './filtrosReuniones';
 import type { ActaResumen, EstadoTranscripcion } from '../types';
@@ -142,5 +145,48 @@ describe('textoSinResultados', () => {
       descripcion: 'Ninguna acta coincide con "presupuesto". Prueba con otro nombre o con un participante.',
       accion: { tipo: 'limpiar', titulo: 'Limpiar búsqueda' },
     });
+  });
+});
+
+describe('etiquetas', () => {
+  const junta = { ...acta('Junta de octubre', '2026-10-08'), etiquetaIds: ['e1'] };
+  const finanzas = { ...acta('Cuentas', '2026-10-09'), etiquetaIds: ['e2'] };
+  const sinEtiqueta = acta('Suelta', '2026-10-10');
+
+  it('sin etiqueta elegida no filtra nada', () => {
+    expect(filtrarReuniones([junta, finanzas, sinEtiqueta], '', 'todas', HOY)).toHaveLength(3);
+  });
+
+  it('con una etiqueta elegida deja solo las que la tienen', () => {
+    expect(filtrarReuniones([junta, finanzas, sinEtiqueta], '', 'todas', HOY, 'e1')).toEqual([junta]);
+  });
+
+  it('una reunión sin campo etiquetaIds no tiene ninguna etiqueta', () => {
+    expect(tieneEtiqueta(sinEtiqueta, 'e1')).toBe(false);
+    expect(tieneEtiqueta(sinEtiqueta, null)).toBe(true);
+  });
+
+  it('se combina con la búsqueda y con el filtro de estado', () => {
+    const lista = [junta, { ...finanzas, etiquetaIds: ['e1'] }];
+    expect(filtrarReuniones(lista, 'cuentas', 'todas', HOY, 'e1').map((a) => a.titulo)).toEqual(['Cuentas']);
+    expect(filtrarReuniones(lista, '', 'enProceso', HOY, 'e1')).toEqual([]);
+  });
+
+  it('conEtiquetas cruza las asignaciones y deja vacía la lista de las que no tienen', () => {
+    const cruzadas = conEtiquetas([junta, sinEtiqueta], { [junta.id]: ['e1', 'e2'] });
+    expect(cruzadas[0].etiquetaIds).toEqual(['e1', 'e2']);
+    expect(cruzadas[1].etiquetaIds).toEqual([]);
+  });
+});
+
+describe('textoSinResultadosDeEtiqueta', () => {
+  it('nombra la etiqueta y ofrece quitar todos los filtros', () => {
+    const r = textoSinResultadosDeEtiqueta('Junta', '', 'reunión');
+    expect(r.descripcion).toContain('"Junta"');
+    expect(r.accion).toEqual({ tipo: 'ampliar', titulo: 'Quitar filtros' });
+  });
+
+  it('repite la búsqueda si la hay', () => {
+    expect(textoSinResultadosDeEtiqueta('Junta', 'cuentas', 'acta').descripcion).toContain('"cuentas"');
   });
 });

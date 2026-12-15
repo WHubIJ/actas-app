@@ -5,6 +5,7 @@ import type {
   ActaDetalle,
   ActaResumen,
   EstadoTranscripcion,
+  Etiqueta,
   FormatoArchivo,
   OrigenResumen,
   PlantillaResumen,
@@ -424,19 +425,55 @@ export function urlEnlaceCompartido(token: string): string {
   return `${API_URL}/api/compartir/${encodeURIComponent(token)}`;
 }
 
-/**
- * Perfil y organización del usuario autenticado. `nombre`/`organizacionNombre`/
- * `plan` pueden ser `null`: son opcionales en el registro (ver LoginScreen) o
- * el usuario no pertenece a ninguna organización todavía.
- */
+/** Perfil del usuario autenticado. `nombre` puede ser `null`: es opcional en el registro. */
 export interface Cuenta {
   nombre: string | null;
   email: string | null;
-  organizacionNombre: string | null;
-  plan: string | null;
 }
 
 /** Corresponde a `GET /api/cuenta` (ver CuentaController). */
 export async function obtenerCuenta(): Promise<Cuenta> {
   return peticion<Cuenta>('/api/cuenta');
+}
+
+/** Corresponde a `GET /api/etiquetas`: las etiquetas del usuario, por orden alfabético. */
+export async function listarEtiquetas(): Promise<Etiqueta[]> {
+  return peticion<Etiqueta[]>('/api/etiquetas');
+}
+
+/** `POST /api/etiquetas`. Nombre vacío o de más de 40 caracteres: `SOLICITUD_INVALIDA`; repetido: `ESTADO_INVALIDO`. */
+export async function crearEtiqueta(nombre: string): Promise<Etiqueta> {
+  return peticion<Etiqueta>('/api/etiquetas', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nombre }),
+  });
+}
+
+/** `PUT /api/etiquetas/{id}`, con las mismas reglas que al crear. */
+export async function renombrarEtiqueta(etiquetaId: string, nombre: string): Promise<Etiqueta> {
+  return peticion<Etiqueta>(`/api/etiquetas/${etiquetaId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nombre }),
+  });
+}
+
+/** `DELETE /api/etiquetas/{id}` (204): la quita de todas las reuniones, que no se tocan. */
+export async function eliminarEtiqueta(etiquetaId: string): Promise<void> {
+  await peticion<void>(`/api/etiquetas/${etiquetaId}`, { method: 'DELETE' });
+}
+
+/** `GET /api/etiquetas/por-reunion`: todas las asignaciones del usuario en una sola respuesta (reunionId a ids de etiqueta). */
+export async function obtenerEtiquetasPorReunion(): Promise<Record<string, string[]>> {
+  return peticion<Record<string, string[]>>('/api/etiquetas/por-reunion');
+}
+
+/** `PUT /api/reuniones/{id}/etiquetas` (204): sustituye las etiquetas de la reunión; lista vacía las quita todas. */
+export async function asignarEtiquetas(reunionId: string, etiquetaIds: string[]): Promise<void> {
+  await peticion<void>(`/api/reuniones/${reunionId}/etiquetas`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ etiquetaIds }),
+  });
 }

@@ -6,6 +6,7 @@ import { Bell, Globe, LogOut, SunMoon } from 'lucide-react-native';
 import { useTheme, type ThemePreference } from '../../theme/ThemeProvider';
 import { useBreakpoint } from '../../theme/useBreakpoint';
 import { Text, Button, Aviso, Interruptor } from '../../components/ui';
+import { GestionEtiquetas } from '../components/GestionEtiquetas';
 import { TarjetaPerfil } from '../components/TarjetaPerfil';
 import { TarjetaEstadistica } from '../components/TarjetaEstadistica';
 import { FilaAjuste } from '../components/FilaAjuste';
@@ -16,7 +17,6 @@ import { MarcoPagina } from '../components/MarcoPagina';
 import { cerrarSesion, ErrorAuth } from '../services/authService';
 import { hayBackend, obtenerCuenta, obtenerActas, ErrorApi, type Cuenta } from '../services/api';
 import { calcularEstadisticas, formatearHorasGrabadas, type EstadisticasCuenta } from '../utils/estadisticasCuenta';
-import { capitalizar } from '../utils/formato';
 import { guardarPreferencias } from '../services/preferencias';
 import { useSeguimientoTranscripciones } from '../notificaciones/SeguimientoTranscripciones';
 
@@ -149,8 +149,6 @@ export function MiCuentaScreen() {
             <TarjetaPerfil
               nombre={cuenta.nombre || cuenta.email?.split('@')[0] || 'Usuario'}
               email={cuenta.email ?? ''}
-              organizacion={cuenta.organizacionNombre}
-              plan={cuenta.plan ? capitalizar(cuenta.plan) : null}
             />
           ) : (
             <EsqueletoPerfil />
@@ -170,6 +168,8 @@ export function MiCuentaScreen() {
               </View>
             )
           ))}
+
+        {hayBackend && <GestionEtiquetas />}
 
         <Text variant="overline" color="text2" style={{ marginTop: t.spacing[6], marginBottom: t.spacing[2] }}>
           Cuenta

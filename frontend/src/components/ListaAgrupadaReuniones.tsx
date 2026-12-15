@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { AudioLines, FileText } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { Text, BadgeEstado } from '../../components/ui';
+import { EtiquetasReunion } from './EtiquetasReunion';
 import { agruparPorPeriodo, fechaCorta } from '../utils/filtrosReuniones';
 import { formatearMinutos } from '../utils/formato';
 import type { ActaResumen } from '../types';
@@ -92,6 +93,11 @@ export function FilaActa({ acta, onPress }: { acta: ActaResumen; onPress: () => 
             {formatearMinutos(acta.duracionMinutos)}
           </Text>
         </Text>
+        {(acta.etiquetaIds?.length ?? 0) > 0 && (
+          <View style={{ marginTop: t.spacing[1] }}>
+            <EtiquetasReunion ids={acta.etiquetaIds} />
+          </View>
+        )}
       </View>
       {/* `Badge` se alinea arriba (`alignSelf: 'flex-start'`); envuelto, queda centrado con la fila. */}
       <View>

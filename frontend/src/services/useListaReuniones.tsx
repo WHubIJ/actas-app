@@ -13,9 +13,12 @@ import {
 import { ACTAS_EJEMPLO } from '../mocks/actas';
 import { PROGRAMADAS_EJEMPLO } from '../mocks/programadas';
 import { useSeguimientoTranscripciones } from '../notificaciones/SeguimientoTranscripciones';
+import { useEtiquetas } from './useEtiquetas';
 import {
+  conEtiquetas,
   filtrarReuniones,
   textoSinResultados,
+  textoSinResultadosDeEtiqueta,
   type IdFiltroReuniones,
   type SinResultados,
   type Sustantivo,
@@ -208,6 +211,9 @@ export interface ListaReuniones {
   hayBusquedaActiva: boolean;
   sinResultados: SinResultados;
   aplicarSinResultados: () => void;
+  /** Id de la etiqueta elegida para filtrar, o `null`. Se combina con búsqueda y filtro. */
+  etiquetaFiltro: string | null;
+  setEtiquetaFiltro: (etiquetaId: string | null) => void;
 
   actaAEliminar: ActaResumen | null;
   pedirEliminar: (acta: ActaResumen) => void;
@@ -224,21 +230,31 @@ export interface ListaReuniones {
  */
 export function useListaReuniones({ soloConActa = false, sustantivo = 'reunión' }: Opciones = {}): ListaReuniones {
   const { actas, errorCarga, cargar, reintentar, eliminar } = useReuniones();
+  const { etiquetas, asignaciones, recargar: recargarEtiquetas } = useEtiquetas();
   const [busqueda, setBusqueda] = useState('');
   const [filtro, setFiltro] = useState<IdFiltroReuniones>('todas');
+  const [etiquetaFiltro, setEtiquetaFiltro] = useState<string | null>(null);
   const [actaAEliminar, setActaAEliminar] = useState<ActaResumen | null>(null);
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
 
   // Al recuperar el foco y no solo al montar: las pestañas siguen montadas
   // mientras se ve `DetalleActa`, y sin esto un acta eliminada allí seguiría aquí.
   useFocusEffect(cargar);
+  useFocusEffect(recargarEtiquetas);
 
-  const todas = useMemo(
-    () => (actas === null ? null : soloConActa ? actas.filter((a) => a.estadoTranscripcion === 'COMPLETADA') : actas),
-    [actas, soloConActa],
+  const todas = useMemo(() => {
+    if (actas === null) return null;
+    const conActa = soloConActa ? actas.filter((a) => a.estadoTranscripcion === 'COMPLETADA') : actas;
+    return conEtiquetas(conActa, asignaciones);
+  }, [actas, soloConActa, asignaciones]);
+
+  // Si la etiqueta elegida se borra (en Ajustes), el filtro no puede seguir apuntando a nada.
+  const etiquetaActiva = etiquetaFiltro !== null && etiquetas.some((e) => e.id === etiquetaFiltro) ? etiquetaFiltro : null;
+
+  const visibles = useMemo(
+    () => filtrarReuniones(todas ?? [], busqueda, filtro, new Date(), etiquetaActiva),
+    [todas, busqueda, filtro, etiquetaActiva],
   );
-
-  const visibles = useMemo(() => filtrarReuniones(todas ?? [], busqueda, filtro, new Date()), [todas, busqueda, filtro]);
 
   const confirmarEliminar = useCallback(
     async (opcion: 'eliminar' | 'cancelar') => {
@@ -261,7 +277,16 @@ export function useListaReuniones({ soloConActa = false, sustantivo = 'reunión'
     [actaAEliminar, eliminar],
   );
 
-  const sinResultados = textoSinResultados(busqueda, filtro, sustantivo);
+  const nombreEtiqueta = etiquetas.find((e) => e.id === etiquetaActiva)?.nombre;
+  const sinResultados =
+    etiquetaActiva !== null && nombreEtiqueta !== undefined
+      ? textoSinResultadosDeEtiqueta(nombreEtiqueta, busqueda, sustantivo)
+      : textoSinResultados(busqueda, filtro, sustantivo);
+  const quitarFiltros = () => {
+    setEtiquetaFiltro(null);
+    setFiltro('todas');
+    setBusqueda('');
+  };
 
   return {
     todas,
@@ -276,9 +301,12 @@ export function useListaReuniones({ soloConActa = false, sustantivo = 'reunión'
     setBusqueda,
     filtro,
     setFiltro,
-    hayBusquedaActiva: busqueda.trim().length > 0 || filtro !== 'todas',
+    hayBusquedaActiva: busqueda.trim().length > 0 || filtro !== 'todas' || etiquetaActiva !== null,
     sinResultados,
-    aplicarSinResultados: () => (sinResultados.accion.tipo === 'ampliar' ? setFiltro('todas') : setBusqueda('')),
+    aplicarSinResultados: () =>
+      etiquetaActiva !== null ? quitarFiltros() : sinResultados.accion.tipo === 'ampliar' ? setFiltro('todas') : setBusqueda(''),
+    etiquetaFiltro: etiquetaActiva,
+    setEtiquetaFiltro,
 
     actaAEliminar,
     pedirEliminar: setActaAEliminar,

@@ -9,7 +9,6 @@ import {
   Settings,
   Search,
   User,
-  ChevronsUpDown,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -18,7 +17,7 @@ import { Text, AppIcon } from '../../components/ui';
 import { PressableEscala } from './PressableEscala';
 import { ANCHO_SIDEBAR_COLAPSADO } from './anchoSidebar';
 import { useCuenta } from '../services/useCuenta';
-import { iniciales, capitalizar } from '../utils/formato';
+import { iniciales } from '../utils/formato';
 
 // Medidas de `Sidebar.html` (`ma-nav-item`, `ma-switcher`, `ma-input-search`,
 // `ma-avatar-sm`) que el kit no expone como token.
@@ -119,7 +118,7 @@ export function Sidebar({ state, navigation, onBuscar, contadores }: Props) {
       <View style={{ gap: 1, marginTop: t.spacing[4], alignItems: colapsado ? 'center' : 'stretch' }}>
         {!colapsado && (
           <Text variant="overline" color="text3" style={{ paddingHorizontal: t.spacing[2], paddingBottom: t.spacing[2] }}>
-            Organización
+            Cuenta
           </Text>
         )}
         {GRUPO_ORGANIZACION.map(itemDe)}
@@ -127,12 +126,11 @@ export function Sidebar({ state, navigation, onBuscar, contadores }: Props) {
 
       <View style={{ flex: 1 }} />
 
-      <PieOrganizacion
+      <PieUsuario
         colapsado={colapsado}
         cargando={cargando}
         nombreUsuario={cuenta ? cuenta.nombre || cuenta.email?.split('@')[0] || '' : ''}
-        organizacion={cuenta?.organizacionNombre ?? null}
-        plan={cuenta?.plan ?? null}
+        email={cuenta?.email ?? null}
       />
     </View>
   );
@@ -154,7 +152,7 @@ function useAtajoBuscar(onBuscar?: () => void) {
   }, [onBuscar]);
 }
 
-/** Selector de organización (`ma-switcher`). Solo visual: todavía no hay más de una organización por usuario. */
+/** Marca de producto (`ma-switcher`). Solo visual: ya no hay organizaciones entre las que cambiar (ADR-011). */
 function Switcher({ colapsado }: { colapsado: boolean }) {
   const t = useTheme();
   const [hover, setHover] = useState(false);
@@ -162,7 +160,7 @@ function Switcher({ colapsado }: { colapsado: boolean }) {
   return (
     <PressableEscala
       escala={0.98}
-      accessibilityLabel="MeetingAI, cambiar de organización"
+      accessibilityLabel="MeetingAI"
       onHoverIn={() => setHover(true)}
       onHoverOut={() => setHover(false)}
       style={{
@@ -183,9 +181,6 @@ function Switcher({ colapsado }: { colapsado: boolean }) {
           <Text variant="label" style={{ fontFamily: 'Geist_600SemiBold', fontSize: 14, letterSpacing: -0.14 }}>
             MeetingAI
           </Text>
-          <View style={{ marginLeft: 'auto' }}>
-            <ChevronsUpDown size={t.size.iconSm} color={t.colors.text3} strokeWidth={1.6} />
-          </View>
         </>
       )}
     </PressableEscala>
@@ -290,12 +285,11 @@ interface PropsPie {
   colapsado: boolean;
   cargando: boolean;
   nombreUsuario: string;
-  organizacion: string | null;
-  plan: string | null;
+  email: string | null;
 }
 
-/** Pie del sidebar (`ma-sidebar-foot`): avatar del usuario y organización con su plan. Sin dato, texto neutro en vez de inventarlo. */
-function PieOrganizacion({ colapsado, cargando, nombreUsuario, organizacion, plan }: PropsPie) {
+/** Pie del sidebar (`ma-sidebar-foot`): avatar, nombre y correo del usuario. Sin dato, no se inventa nada. */
+function PieUsuario({ colapsado, cargando, nombreUsuario, email }: PropsPie) {
   const t = useTheme();
   const letras = iniciales(nombreUsuario);
 
@@ -333,11 +327,11 @@ function PieOrganizacion({ colapsado, cargando, nombreUsuario, organizacion, pla
       {!cargando && (
         <View style={{ flex: 1 }}>
           <Text variant="label" numberOfLines={1} style={{ fontSize: 13, lineHeight: 16 }}>
-            {organizacion ?? 'Sin organización'}
+            {nombreUsuario}
           </Text>
-          {plan && (
+          {email && (
             <Text variant="caption" color="text2" numberOfLines={1} style={{ fontSize: 12, lineHeight: 16 }}>
-              Plan {capitalizar(plan)}
+              {email}
             </Text>
           )}
         </View>

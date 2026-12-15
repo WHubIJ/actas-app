@@ -86,12 +86,12 @@ export function LoginScreen() {
   return (
     <MarcoAuth>
       {esEscritorio ? (
-        <EncabezadoAuth titulo="Inicia sesión">Accede a las reuniones y actas de tu organización.</EncabezadoAuth>
+        <EncabezadoAuth titulo="Inicia sesión">Accede a tus reuniones y actas.</EncabezadoAuth>
       ) : (
         <View style={{ alignItems: 'center', gap: t.spacing[4], paddingTop: t.spacing[10] }}>
           <AppIcon size={64} />
           <EncabezadoAuth titulo="Inicia sesión" centrado>
-            Reuniones y actas de tu organización
+            Tus reuniones y actas
           </EncabezadoAuth>
         </View>
       )}
@@ -107,7 +107,7 @@ export function LoginScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="email"
-          placeholder="nombre@organizacion.org"
+          placeholder="nombre@correo.com"
           icon={(c) => <Mail size={18} color={c} strokeWidth={1.6} />}
         />
         <CampoContrasena

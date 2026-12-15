@@ -8,6 +8,8 @@ import { ListaParticipantes } from './ListaParticipantes';
 import { CampoParticipante } from './CampoParticipante';
 import { ErrorApi, type DatosReunionProgramada } from '../services/api';
 import { enmascararFechaEntrada, enmascararHoraEntrada, esFechaPasada, formatearFechaEntrada, parsearFechaEntrada, parsearHoraEntrada } from '../utils/calendario';
+import { SelectorEtiquetas } from './SelectorEtiquetas';
+import { useEtiquetas } from '../services/useEtiquetas';
 import type { ReunionProgramada } from '../types';
 
 interface Props {
@@ -18,7 +20,7 @@ interface Props {
   hoyIso: string;
   nombreUsuario?: string | null;
   /** Lanza `ErrorApi` si el backend la rechaza; la hoja enseña el mensaje y sigue abierta. */
-  onGuardar: (datos: DatosReunionProgramada) => Promise<void>;
+  onGuardar: (datos: DatosReunionProgramada, etiquetaIds: string[]) => Promise<void>;
   onCerrar: () => void;
 }
 
@@ -52,6 +54,8 @@ function Formulario({ reunion, fechaIsoInicial, hoyIso, nombreUsuario, onGuardar
   const [hora, setHora] = useState(reunion?.hora ?? '');
   const [lugar, setLugar] = useState(reunion?.lugar ?? '');
   const [participantes, setParticipantes] = useState<string[]>(reunion?.participantes ?? []);
+  const { asignaciones } = useEtiquetas();
+  const [etiquetaIds, setEtiquetaIds] = useState<string[]>(() => (reunion ? [...(asignaciones[reunion.id] ?? [])] : []));
   const [nuevoParticipante, setNuevoParticipante] = useState('');
   const [errorFecha, setErrorFecha] = useState<string | undefined>();
   const [errorHora, setErrorHora] = useState<string | undefined>();
@@ -97,13 +101,13 @@ function Formulario({ reunion, fechaIsoInicial, hoyIso, nombreUsuario, onGuardar
         lugar: lugar.trim() || null,
         titulo: titulo.trim() || null,
         participantes,
-      });
+      }, etiquetaIds);
     } catch (err) {
       setError(err instanceof ErrorApi ? err.message : 'No se pudo guardar la reunión. Inténtalo de nuevo.');
     } finally {
       setGuardando(false);
     }
-  }, [fecha, hora, hoyIso, lugar, titulo, participantes, onGuardar]);
+  }, [fecha, hora, hoyIso, lugar, titulo, participantes, etiquetaIds, onGuardar]);
 
   const editando = reunion !== null;
 
@@ -182,6 +186,13 @@ function Formulario({ reunion, fechaIsoInicial, hoyIso, nombreUsuario, onGuardar
           </View>
           <ListaParticipantes participantes={participantes} nombreUsuario={nombreUsuario} onQuitar={quitarParticipante} />
           <CampoParticipante valor={nuevoParticipante} onCambiar={setNuevoParticipante} onAnadir={añadirParticipante} />
+        </View>
+
+        <View style={{ gap: t.spacing[2] }}>
+          <Text variant="overline" color="text2">
+            Etiquetas
+          </Text>
+          <SelectorEtiquetas seleccion={etiquetaIds} onCambiar={setEtiquetaIds} deshabilitado={guardando} />
         </View>
       </ScrollView>
 

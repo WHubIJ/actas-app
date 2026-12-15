@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { Text, Card, BadgeEstado, AvatarStack } from '../../components/ui';
 import { PressableEscala } from './PressableEscala';
+import { EtiquetasReunion } from './EtiquetasReunion';
 import { formatearMinutos } from '../utils/formato';
 import type { ActaResumen } from '../types';
 
@@ -34,6 +35,11 @@ export function TarjetaActa({ acta, onPress }: Props) {
             {formatearMinutos(acta.duracionMinutos)}
           </Text>
         </Text>
+        {(acta.etiquetaIds?.length ?? 0) > 0 && (
+          <View style={{ marginTop: t.spacing[2] }}>
+            <EtiquetasReunion ids={acta.etiquetaIds} />
+          </View>
+        )}
         <View style={{ marginTop: 10 }}>
           <AvatarStack participantes={acta.participantes} fondo="surface" />
         </View>
