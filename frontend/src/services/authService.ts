@@ -47,18 +47,16 @@ export async function iniciarSesion(email: string, password: string): Promise<vo
 
 export interface DatosRegistro {
   nombre?: string;
-  /** Si se indica, crea una organización nueva con el usuario como OWNER (ver V3__alta_perfil_organizacion.sql). Si no, la reunión sigue usando la organización por defecto. */
-  organizacionNombre?: string;
   telefono?: string;
 }
 
 /**
- * Registra una cuenta nueva con email y contraseña. `nombre`/`organizacionNombre`/
- * `telefono` viajan como metadata de Supabase Auth (`options.data`) y los
+ * Registra una cuenta nueva con email y contraseña. `nombre` y `telefono`
+ * viajan como metadata de Supabase Auth (`options.data`) y los
  * recoge un trigger de Postgres al crearse el usuario, no este código: en el
  * momento del alta todavía no hay sesión (el proyecto exige confirmar el
  * email antes de emitir un JWT), así que no hay con qué autenticar una
- * llamada directa a `perfil`/`organizacion`.
+ * llamada directa a `perfil`.
  */
 export async function registrarse(email: string, password: string, datos: DatosRegistro = {}): Promise<void> {
   if (!supabase) {
@@ -74,7 +72,6 @@ export async function registrarse(email: string, password: string, datos: DatosR
     options: {
       data: {
         nombre: datos.nombre || undefined,
-        organizacion_nombre: datos.organizacionNombre || undefined,
         telefono: datos.telefono || undefined,
       },
     },

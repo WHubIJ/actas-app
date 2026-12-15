@@ -1,18 +1,15 @@
 import { View } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { Card, Text, Badge } from '../../components/ui';
+import { Card, Text } from '../../components/ui';
 import { AvatarIniciales } from './AvatarIniciales';
 
 interface Props {
   nombre: string;
   email: string;
-  organizacion: string | null;
-  plan: string | null;
 }
 
-export function TarjetaPerfil({ nombre, email, organizacion, plan }: Props) {
+export function TarjetaPerfil({ nombre, email }: Props) {
   const t = useTheme();
-  const etiqueta = organizacion ? `${organizacion}${plan ? ` · Plan ${plan}` : ''}` : 'Sin organización';
 
   return (
     <Card style={{ flexDirection: 'row', gap: t.spacing[4], alignItems: 'flex-start', padding: t.spacing[4], boxShadow: t.shadows.sm }}>
@@ -27,9 +24,6 @@ export function TarjetaPerfil({ nombre, email, organizacion, plan }: Props) {
             {email}
           </Text>
         )}
-        <View style={{ marginTop: t.spacing[1] }}>
-          <Badge label={etiqueta} tone={organizacion ? 'brand' : 'neutral'} />
-        </View>
       </View>
     </Card>
   );

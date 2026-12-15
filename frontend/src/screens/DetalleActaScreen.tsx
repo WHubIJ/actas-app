@@ -19,12 +19,12 @@ import { AccionesIA, CabeceraGenerado, LineasGenerando } from '../components/Acc
 import { DocumentoActa } from '../components/DocumentoActa';
 import { EditorActa } from '../components/EditorActa';
 import { PanelParticipantes } from '../components/PanelParticipantes';
+import { EtiquetasDeActa } from '../components/EtiquetasDeActa';
 import { ProcesandoIA } from '../components/ProcesandoIA';
 import { buscarActa } from '../mocks/actas';
 import { useSeguimientoTranscripciones } from '../notificaciones/SeguimientoTranscripciones';
 import { obtenerActaDetalle, generarResumen, revisarResumen, eliminarReunion, hayBackend, ErrorApi } from '../services/api';
 import { compartirActa, compartirEnlace, ErrorCompartir } from '../services/compartirService';
-import { useCuenta } from '../services/useCuenta';
 import { formatearMinutos } from '../utils/formato';
 import { aSeccionesEditables, componerMarkdownRevision, parsearResumenMarkdown, type SeccionEditable } from '../utils/markdownActa';
 import {
@@ -70,7 +70,6 @@ export function DetalleActaScreen({ route, navigation }: Props) {
   const t = useTheme();
   const movil = useBreakpoint() === 'movil';
   const { seguir, dejarDeSeguir, estadoDe, observar, versionTerminadas } = useSeguimientoTranscripciones();
-  const { cuenta } = useCuenta();
   const insets = useSafeAreaInsets();
   const { actaId } = route.params;
 
@@ -481,6 +480,7 @@ export function DetalleActaScreen({ route, navigation }: Props) {
       <Text variant="heading" accessibilityRole="header">
         {acta.titulo}
       </Text>
+      <EtiquetasDeActa reunionId={acta.id} />
     </View>
   );
 
@@ -504,7 +504,6 @@ export function DetalleActaScreen({ route, navigation }: Props) {
           onCerrarError={() => setErrorResumen(null)}
           onGenerar={pedirGenerar}
           amplio={!movil}
-          organizacion={cuenta?.organizacionNombre ?? null}
           revisadoEn={revisadoEn}
           onRevisar={() => setRevisando(true)}
           editor={
@@ -694,7 +693,6 @@ function PanelResumen({
   onCerrarError,
   onGenerar,
   amplio,
-  organizacion,
   revisadoEn,
   onRevisar,
   editor,
@@ -709,7 +707,6 @@ function PanelResumen({
   onCerrarError: () => void;
   onGenerar: (plantilla: PlantillaResumen) => void;
   amplio: boolean;
-  organizacion: string | null;
   revisadoEn: string | null;
   onRevisar: () => void;
   /** El editor de la revisión, si está abierto: sustituye al documento. */
@@ -760,7 +757,7 @@ function PanelResumen({
 
       {lineas ||
         (plantilla === 'ACTA_FORMAL' ? (
-          <DocumentoActa acta={acta} secciones={resumen} organizacion={organizacion} amplio={amplio} revisadoEn={revisadoEn} />
+          <DocumentoActa acta={acta} secciones={resumen} amplio={amplio} revisadoEn={revisadoEn} />
         ) : (
           <View
             style={{

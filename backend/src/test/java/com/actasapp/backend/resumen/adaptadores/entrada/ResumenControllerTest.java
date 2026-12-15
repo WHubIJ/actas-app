@@ -43,7 +43,7 @@ class ResumenControllerTest {
 
     ResumenControllerTest() {
         when(verificarAcceso.verificar(reunionId, usuarioId))
-                .thenReturn(new Reunion(reunionId, UUID.randomUUID(), null, LocalDate.of(2026, 11, 29)));
+                .thenReturn(new Reunion(reunionId, UUID.randomUUID(), LocalDate.of(2026, 11, 29)));
     }
 
     @Test
@@ -83,7 +83,7 @@ class ResumenControllerTest {
     }
 
     @Test
-    void reunionDeOtraOrganizacionNiSeLeeNiSeRevisa() {
+    void reunionDeOtroUsuarioNiSeLeeNiSeRevisa() {
         UUID ajena = UUID.randomUUID();
         when(verificarAcceso.verificar(ajena, usuarioId)).thenThrow(new IllegalArgumentException("Reunión no encontrada"));
 

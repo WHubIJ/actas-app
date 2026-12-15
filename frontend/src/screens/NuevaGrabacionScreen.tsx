@@ -9,8 +9,10 @@ import { useBreakpoint } from '../../theme/useBreakpoint';
 import { Text, Button, Input, Aviso } from '../../components/ui';
 import { ListaParticipantes } from '../components/ListaParticipantes';
 import { CampoParticipante } from '../components/CampoParticipante';
+import { SelectorEtiquetas } from '../components/SelectorEtiquetas';
 import { crearReunion, ErrorApi } from '../services/api';
 import { useCuenta } from '../services/useCuenta';
+import { useEtiquetas } from '../services/useEtiquetas';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'NuevaGrabacion'>;
 
@@ -32,8 +34,8 @@ function mensajeError(err: unknown, porDefecto: string): string {
  *
  * Lo que el diseño también muestra y aquí NO está, porque el modelo no lo
  * tiene: cargos ("Presidenta"), la marca "Invitado" y "Sugeridos de [tu
- * organización]" (necesita un directorio de miembros que el backend no
- * expone, ver ADR-003). Queda pendiente de ese modelo, no es un olvido.
+ * organización]" (ya no hay organizaciones ni directorio de miembros, ver
+ * ADR-012). Queda fuera a propósito, no es un olvido.
  *
  * Al confirmar, crea la reunión en el backend y navega a GrabacionScreen ya
  * con su id.
@@ -43,8 +45,10 @@ export function NuevaGrabacionScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const esMovil = useBreakpoint() === 'movil';
   const { cuenta } = useCuenta();
+  const { asignar } = useEtiquetas();
   const [titulo, setTitulo] = useState('');
   const [participantes, setParticipantes] = useState<string[]>([]);
+  const [etiquetaIds, setEtiquetaIds] = useState<string[]>([]);
   const [nuevoParticipante, setNuevoParticipante] = useState('');
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,13 +69,17 @@ export function NuevaGrabacionScreen({ navigation }: Props) {
     setCargando(true);
     try {
       const reunionId = await crearReunion(titulo.trim() || undefined, participantes);
+      // Las etiquetas son un adorno: si fallan, la grabación no debe perderse. Se pueden poner después desde el acta.
+      if (etiquetaIds.length > 0) {
+        await asignar(reunionId, etiquetaIds).catch(() => undefined);
+      }
       navigation.navigate('Grabacion', { reunionId, titulo: titulo.trim() || undefined });
     } catch (err) {
       setError(mensajeError(err, 'No se pudo crear la reunión. Inténtalo de nuevo.'));
     } finally {
       setCargando(false);
     }
-  }, [titulo, participantes, navigation]);
+  }, [titulo, participantes, etiquetaIds, asignar, navigation]);
 
   const etiquetaBoton = cargando
     ? 'Creando…'
@@ -112,7 +120,7 @@ export function NuevaGrabacionScreen({ navigation }: Props) {
               Antes de grabar
             </Text>
             <Text color="text2" style={{ marginTop: t.spacing[2] }}>
-              Título y participantes son opcionales: puedes dejarlos en blanco y añadirlos más tarde.
+              Todo es opcional: puedes dejarlo en blanco y añadirlo más tarde.
             </Text>
 
             <View style={{ marginTop: t.spacing[5] }}>
@@ -150,6 +158,11 @@ export function NuevaGrabacionScreen({ navigation }: Props) {
                 Escribe un nombre. Personas sin cuenta también valen.
               </Text>
             </View>
+
+            <Text variant="overline" color="text2" style={{ marginTop: t.spacing[6], marginBottom: t.spacing[2] }}>
+              Etiquetas
+            </Text>
+            <SelectorEtiquetas seleccion={etiquetaIds} onCambiar={setEtiquetaIds} deshabilitado={cargando} />
           </ScrollView>
 
           <View style={{ gap: t.spacing[3], paddingHorizontal: t.spacing[5], paddingTop: t.spacing[3], paddingBottom: Math.max(insets.bottom, t.spacing[4]) + t.spacing[4] }}>

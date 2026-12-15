@@ -128,7 +128,7 @@ export function RecuperarContrasenaScreen() {
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="email"
-        placeholder="nombre@organizacion.org"
+        placeholder="nombre@correo.com"
         icon={(c) => <Mail size={18} color={c} strokeWidth={1.6} />}
         onSubmitEditing={email.trim() ? enviar : undefined}
       />

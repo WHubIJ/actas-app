@@ -10,6 +10,7 @@ import type { RootStackParamList } from '../../App';
 import { TarjetaNuevaGrabacion } from './TarjetaNuevaGrabacion';
 import { Buscador } from './Buscador';
 import { ChipsFiltro } from './ChipsFiltro';
+import { FiltroEtiquetas } from './FiltroEtiquetas';
 import { TarjetaActa } from './TarjetaActa';
 import { TarjetaDeslizable } from './TarjetaDeslizable';
 import { ConfirmarEliminarReunion } from './ConfirmarEliminarReunion';
@@ -107,6 +108,7 @@ export function ListaReunionesMovil({ lista, titulo, filtros, conCta, vacio, baj
           onSeleccionar={lista.setFiltro}
         />
       )}
+      {!lista.vacia && <FiltroEtiquetas activa={lista.etiquetaFiltro} onSeleccionar={lista.setEtiquetaFiltro} />}
     </View>
   );
 

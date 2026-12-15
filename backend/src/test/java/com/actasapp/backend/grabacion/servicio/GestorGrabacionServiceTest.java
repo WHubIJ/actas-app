@@ -31,7 +31,7 @@ class GestorGrabacionServiceTest {
 
     @Test
     void registrarElMismoClipDosVecesDevuelveElMismoIdSinDuplicarlo() {
-        Reunion reunion = new Reunion(UUID.randomUUID(), UUID.randomUUID(), null, LocalDate.now());
+        Reunion reunion = new Reunion(UUID.randomUUID(), UUID.randomUUID(), LocalDate.now());
         when(repositorio.buscarPorId(reunion.getId())).thenReturn(Optional.of(reunion));
 
         String ruta = reunion.getId() + "/clip-1.webm";

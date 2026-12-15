@@ -12,8 +12,8 @@ import java.util.UUID;
  */
 public interface ProgramarReunionUseCase {
 
-    /** Todos los campos salvo organizacionId y fecha son opcionales. Las reglas viven en {@code Reunion.programar}. */
-    UUID programarReunion(UUID organizacionId, UUID equipoId, LocalDate fecha, LocalTime hora, String lugar,
+    /** Todos los campos salvo usuarioId y fecha son opcionales. Las reglas viven en {@code Reunion.programar}. */
+    UUID programarReunion(UUID usuarioId, LocalDate fecha, LocalTime hora, String lugar,
                           String titulo, List<String> participantes);
 
     /** Sustituye la convocatoria entera; lanza {@code IllegalStateException} si la reunión ya no está programada. */

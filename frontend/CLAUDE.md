@@ -37,7 +37,7 @@ el `CLAUDE.md` raíz); las referencias visuales están en `design/` en la raíz 
   pantalla nueva con versión web se monta dentro de él.
 - `src/screens/` — una pantalla por archivo:
   - `LoginScreen` — inicio de sesión con email/contraseña o Google.
-  - `RegistroScreen` — alta de cuenta (nombre, teléfono y nombre de organización opcionales).
+  - `RegistroScreen` — alta de cuenta en un solo paso (nombre, email, contraseña y teléfono opcional; sin organización, ADR-012).
   - `RecuperarContrasenaScreen` — envía el enlace de recuperación por email.
   - `NuevaContrasenaScreen` — fija la nueva contraseña tras abrir el enlace (pasos 3 y 4
     del flujo del kit; los pasos 1 y 2 viven en `RecuperarContrasenaScreen`); vive fuera de los stacks.
@@ -61,10 +61,15 @@ el `CLAUDE.md` raíz); las referencias visuales están en `design/` en la raíz 
     móvil el hueco de Tareas lo ocupa ahora `Actas`.
   - `MiCuentaScreen` — pestaña `Cuenta` ("Ajustes" en el sidebar): perfil, estadísticas
     derivadas de la lista, tema (Sistema / Claro / Oscuro), interruptor de
-    notificaciones, idioma (informativo) y cierre de sesión.
-  - `MasScreen` — pestaña `Mas`, solo en la barra móvil (`MenuMobile`): organización,
+    notificaciones, idioma (informativo), gestión de etiquetas (`GestionEtiquetas`, solo con
+    backend) y cierre de sesión.
+  - Etiquetas (ADR-012): `services/useEtiquetas.tsx` (`ProveedorEtiquetas` sobre el navegador),
+    `utils/etiquetas.ts` y `utils/filtrosReuniones.ts` (lógica pura), y los componentes
+    `EtiquetasReunion`, `SelectorEtiquetas`, `FiltroEtiquetas`, `EtiquetasDeActa`. El filtro por
+    etiqueta es cliente: cruza `GET /api/reuniones` con `GET /api/etiquetas/por-reunion`.
+  - `MasScreen` — pestaña `Mas`, solo en la barra móvil (`MenuMobile`): tarjeta del usuario,
     búsqueda (salta al buscador de Inicio), las mismas secciones que el `Sidebar` con sus
-    contadores y "Mi cuenta". Sin selector de organización ni "Ayuda": no existen. Desde
+    contadores y "Mi cuenta". Sin "Ayuda": no existe. Desde
     Actas, Equipos o Cuenta la barra resalta "Más", que es el camino de vuelta.
   - `NuevaGrabacionScreen` — título y participantes opcionales; crea la reunión antes de grabar.
   - `GrabacionScreen` — graba con `expo-audio`, sube los clips a Storage y finaliza la reunión.

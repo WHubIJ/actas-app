@@ -85,7 +85,6 @@ con valores por defecto en `backend/src/main/resources/application.yml`:
 - `SUPABASE_URL` — URL base del proyecto Supabase; de ella se deriva el endpoint JWKS
 - `SUPABASE_JWKS_URI` — endpoint JWKS con el que se validan los JWT (por defecto `${SUPABASE_URL}/auth/v1/.well-known/jwks.json`, ver ADR-005)
 - `MISTRAL_API_KEY` — transcripción (`voxtral-mini-latest`) y combinación/resumen (`mistral-small-latest`), ver ADR-006
-- `ORGANIZACION_POR_DEFECTO_ID` — organización de respaldo para datos anteriores a que toda alta creara la suya; la siembra `V2__reunion_organizacion.sql`
 - `FIREBASE_CREDENTIALS_PATH` — FCM; declarada pero sin uso, no hay push remoto por ahora (ADR-007)
 - `PORT` — puerto del servidor (por defecto 8080)
 - `CORS_ALLOWED_ORIGINS` — orígenes del navegador permitidos por CORS, separados por comas (por defecto: el frontend en Vercel, sus previews `*.vercel.app` y `localhost:8081`); ver `SecurityConfig`
@@ -144,7 +143,7 @@ Las decisiones técnicas se documentan en `docs/ADRs/`.
 
 - **ADR-001**: Elección de stack (Spring Boot + Supabase + React)
 - **ADR-002**: Arquitectura Hexagonal + Modular Monolito
-- **ADR-003**: Modelo de datos multi-tenant (organización/equipo/membresía) y pivote de producto a MeetingAI
+- **ADR-003**: ~~Modelo multi-tenant (organización/equipo/membresía)~~, sustituido por ADR-011; mantiene el pivote de producto a MeetingAI
 - **ADR-004**: Migraciones de esquema versionadas con Flyway
 - **ADR-005**: Autenticación vía Supabase Auth (sustituye la de ADR-001); el backend valida el JWT, no lo emite
 - **ADR-006**: Mistral (Voxtral + resumen) para transcripción y resumen (sustituye Whisper/OpenAI de ADR-001)
@@ -153,6 +152,7 @@ Las decisiones técnicas se documentan en `docs/ADRs/`.
 - **ADR-009**: Build nativo de Android en local (APK release autónomo, `android/` generado y sin versionar), además de Expo Go
 - **ADR-010**: Revisión del acta: editar o dar por buena la versión de la IA guarda una versión nueva (`origen` IA/REVISADO), sin sobrescribir; el estado borrador/revisada se deriva de la última
 - **ADR-011**: No aplicar autorización por rol ni invitación de miembros; el producto se centra en grabar y generar actas
+- **ADR-012**: Etiquetas por usuario y reunión de un solo dueño; sustituye el multi-tenant organización/equipo/membresía de ADR-003 (migración en dos fases: V16 expande, V17 contrae; backend ya refactorizado, frontend pendiente)
 
 **Directiva del Asistente de IA:** al discutir arquitectura o tomar decisiones técnicas,
 siempre haz referencia a los ADRs relevantes. Si se toma una nueva decisión arquitectónica

@@ -39,6 +39,7 @@ import { ThemeProvider, useAppFonts, useTheme } from './theme/ThemeProvider';
 import { leerPreferencias } from './src/services/preferencias';
 import { useBreakpoint } from './theme/useBreakpoint';
 import { SeguimientoTranscripciones } from './src/notificaciones/SeguimientoTranscripciones';
+import { ProveedorEtiquetas } from './src/services/useEtiquetas';
 
 // Se oculta a mano cuando fuentes + sesión están listas (ver `App`). Llamarlo
 // en el cuerpo del módulo, no en un efecto: tiene que ganar la carrera contra
@@ -199,6 +200,7 @@ function Raiz({ sesion, recuperacionPendiente, onContrasenaActualizada }: PropsR
         ) : (
           // Solo con sesión: al cerrarla se desmonta y el seguimiento empieza de cero.
           <SeguimientoTranscripciones onAbrirActa={abrirActa}>
+            <ProveedorEtiquetas>
             <Stack.Navigator screenOptions={{ headerShown: false }}>
               <Stack.Screen name="Tabs" component={Pestanas} />
               <Stack.Screen
@@ -215,6 +217,7 @@ function Raiz({ sesion, recuperacionPendiente, onContrasenaActualizada }: PropsR
                   no una tarea modal como la grabación. */}
               <Stack.Screen name="DetalleActa" component={DetalleActaScreen} />
             </Stack.Navigator>
+            </ProveedorEtiquetas>
           </SeguimientoTranscripciones>
         )}
       </NavigationContainer>

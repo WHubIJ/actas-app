@@ -5,6 +5,7 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { useBreakpoint } from '../../theme/useBreakpoint';
 import { size } from '../../theme/tokens';
 import { Text, BadgeEstado, AvatarStack, FilaEsqueletoTabla, type ColumnasTabla } from '../../components/ui';
+import { EtiquetasReunion } from './EtiquetasReunion';
 import { formatearMinutos } from '../utils/formato';
 import type { ActaResumen } from '../types';
 
@@ -140,6 +141,11 @@ function Fila({ acta, columnas, onAbrir, onEliminar }: PropsFila) {
           <Text variant="caption" color="text2" numberOfLines={1}>
             {acta.fecha}
           </Text>
+          {(acta.etiquetaIds?.length ?? 0) > 0 && (
+            <View style={{ marginTop: t.spacing[1] }}>
+              <EtiquetasReunion ids={acta.etiquetaIds} />
+            </View>
+          )}
         </View>
         <View style={{ width: columnas.estado }}>
           <BadgeEstado estado={acta.estadoTranscripcion} />

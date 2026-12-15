@@ -16,7 +16,7 @@ public interface ReunionRepositorioPuerto {
 
     Optional<Reunion> buscarPorId(UUID id);
 
-    List<Reunion> buscarPorOrganizacion(UUID organizacionId);
+    List<Reunion> buscarPorUsuario(UUID usuarioId);
 
     void eliminar(UUID id);
 }

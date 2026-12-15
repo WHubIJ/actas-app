@@ -31,6 +31,7 @@
 - [ADR-008: Reuniones programadas y vista de calendario](ADRs/ADR-008-reuniones-programadas.md): una reunión puede convocarse antes de grabarse (hora y lugar opcionales, estado derivado, endpoints propios) y la pestaña Reuniones pasa a tener el calendario como vista principal.
 - [ADR-009: Build nativo de Android en local](ADRs/ADR-009-build-nativo-android.md): APK release autónomo generado con `expo prebuild` y Gradle, sin EAS, para probar la grabación con la pantalla bloqueada; `android/` no se versiona.
 - [ADR-010: Revisión del acta](ADRs/ADR-010-revision-del-acta.md): corregir o dar por buena el acta guarda una versión nueva (`REVISADO`) sin sobrescribir la de la IA; el estado borrador/revisada sale de la última versión.
+- [ADR-012: Etiquetas y reunión por usuario](ADRs/ADR-012-etiquetas-y-reunion-por-usuario.md): sustituye el multi-tenant de ADR-003; la reunión es de un usuario y se agrupa con etiquetas propias. Migración en dos fases (V16 expande, V17 contrae).
 
 ## Capturas
 

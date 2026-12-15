@@ -19,8 +19,7 @@ import java.util.UUID;
 public class Reunion {
 
     private final UUID id;
-    private final UUID organizacionId;
-    private final UUID equipoId;
+    private final UUID usuarioId;
     private LocalDate fecha;
     private LocalTime hora;
     private String lugar;
@@ -30,9 +29,9 @@ public class Reunion {
     private List<String> participantes;
     private final List<ClipAudio> clips = new ArrayList<>();
 
-    /** @param equipoId opcional: una reunión puede pertenecer solo a la organización. */
-    public Reunion(UUID id, UUID organizacionId, UUID equipoId, LocalDate fecha) {
-        this(id, organizacionId, equipoId, fecha, null, List.of());
+    /** @param usuarioId dueño de la reunión (ADR-012): el único que puede verla y modificarla. */
+    public Reunion(UUID id, UUID usuarioId, LocalDate fecha) {
+        this(id, usuarioId, fecha, null, List.of());
     }
 
     /**
@@ -41,18 +40,17 @@ public class Reunion {
      *               placeholder ("Reunión del dd/MM/yyyy") hasta que la IA lo genere.
      * @param participantes opcional, mismo origen que titulo.
      */
-    public Reunion(UUID id, UUID organizacionId, UUID equipoId, LocalDate fecha, String titulo, List<String> participantes) {
-        this(id, organizacionId, equipoId, fecha, null, null, false, titulo, participantes);
+    public Reunion(UUID id, UUID usuarioId, LocalDate fecha, String titulo, List<String> participantes) {
+        this(id, usuarioId, fecha, null, null, false, titulo, participantes);
     }
 
-    private Reunion(UUID id, UUID organizacionId, UUID equipoId, LocalDate fecha, LocalTime hora, String lugar,
+    private Reunion(UUID id, UUID usuarioId, LocalDate fecha, LocalTime hora, String lugar,
                     boolean programada, String titulo, List<String> participantes) {
-        if (organizacionId == null) {
-            throw new IllegalArgumentException("La reunión debe pertenecer a una organización");
+        if (usuarioId == null) {
+            throw new IllegalArgumentException("La reunión debe tener un usuario dueño");
         }
         this.id = id;
-        this.organizacionId = organizacionId;
-        this.equipoId = equipoId;
+        this.usuarioId = usuarioId;
         this.fecha = fecha;
         this.hora = hora;
         this.lugar = normalizarTexto(lugar);
@@ -70,25 +68,25 @@ public class Reunion {
      * @param hora opcional; el kit la muestra junto a la fecha ("19:30").
      * @param lugar opcional ("Salón anexo").
      */
-    public static Reunion programar(UUID id, UUID organizacionId, UUID equipoId, LocalDate fecha, LocalTime hora,
+    public static Reunion programar(UUID id, UUID usuarioId, LocalDate fecha, LocalTime hora,
                                     String lugar, String titulo, List<String> participantes) {
         exigirFechaNoPasada(fecha);
-        return new Reunion(id, organizacionId, equipoId, fecha, hora, lugar, true, titulo, participantes);
+        return new Reunion(id, usuarioId, fecha, hora, lugar, true, titulo, participantes);
     }
 
     /**
      * Reconstruye una reunión ya existente desde persistencia, sin pasar por las
      * reglas de negocio de creación (usado solo por el adaptador de repositorio).
      */
-    public static Reunion reconstruir(UUID id, UUID organizacionId, UUID equipoId, LocalDate fecha, boolean finalizada,
+    public static Reunion reconstruir(UUID id, UUID usuarioId, LocalDate fecha, boolean finalizada,
                                        String titulo, List<String> participantes) {
-        return reconstruir(id, organizacionId, equipoId, fecha, null, null, false, finalizada, titulo, participantes);
+        return reconstruir(id, usuarioId, fecha, null, null, false, finalizada, titulo, participantes);
     }
 
-    public static Reunion reconstruir(UUID id, UUID organizacionId, UUID equipoId, LocalDate fecha, LocalTime hora,
+    public static Reunion reconstruir(UUID id, UUID usuarioId, LocalDate fecha, LocalTime hora,
                                        String lugar, boolean programada, boolean finalizada, String titulo,
                                        List<String> participantes) {
-        Reunion reunion = new Reunion(id, organizacionId, equipoId, fecha, hora, lugar, programada, titulo, participantes);
+        Reunion reunion = new Reunion(id, usuarioId, fecha, hora, lugar, programada, titulo, participantes);
         reunion.finalizada = finalizada;
         return reunion;
     }
@@ -173,8 +171,7 @@ public class Reunion {
     }
 
     public UUID getId() { return id; }
-    public UUID getOrganizacionId() { return organizacionId; }
-    public UUID getEquipoId() { return equipoId; }
+    public UUID getUsuarioId() { return usuarioId; }
     public LocalDate getFecha() { return fecha; }
     public LocalTime getHora() { return hora; }
     public String getLugar() { return lugar; }

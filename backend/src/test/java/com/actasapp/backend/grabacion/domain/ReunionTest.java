@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ReunionTest {
 
     private Reunion nuevaReunion() {
-        return new Reunion(UUID.randomUUID(), UUID.randomUUID(), null, LocalDate.now());
+        return new Reunion(UUID.randomUUID(), UUID.randomUUID(), LocalDate.now());
     }
 
     private ClipAudio nuevoClip(Reunion reunion, int orden) {
@@ -24,9 +24,9 @@ class ReunionTest {
     }
 
     @Test
-    void noSePuedeCrearSinOrganizacion() {
+    void noSePuedeCrearSinUsuarioDueno() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Reunion(UUID.randomUUID(), null, null, LocalDate.now()));
+                () -> new Reunion(UUID.randomUUID(), null, LocalDate.now()));
     }
 
     @Test
@@ -73,7 +73,7 @@ class ReunionTest {
         // A diferencia de finalizar(), reconstruir() viene de BD y puede
         // representar una reunión finalizada sin clips completados persistidos
         // en este objeto (p. ej. si solo se cargó la cabecera).
-        Reunion reunion = Reunion.reconstruir(UUID.randomUUID(), UUID.randomUUID(), null, LocalDate.now(), true, null, List.of());
+        Reunion reunion = Reunion.reconstruir(UUID.randomUUID(), UUID.randomUUID(), LocalDate.now(), true, null, List.of());
 
         assertTrue(reunion.isFinalizada());
         assertTrue(reunion.getClips().isEmpty());
@@ -119,14 +119,14 @@ class ReunionTest {
 
     @Test
     void tituloEnBlancoSeNormalizaANulo() {
-        Reunion reunion = new Reunion(UUID.randomUUID(), UUID.randomUUID(), null, LocalDate.now(), "   ", List.of());
+        Reunion reunion = new Reunion(UUID.randomUUID(), UUID.randomUUID(), LocalDate.now(), "   ", List.of());
 
         assertNull(reunion.getTitulo());
     }
 
     @Test
     void tituloYParticipantesSeRecortanAlCrear() {
-        Reunion reunion = new Reunion(UUID.randomUUID(), UUID.randomUUID(), null, LocalDate.now(),
+        Reunion reunion = new Reunion(UUID.randomUUID(), UUID.randomUUID(), LocalDate.now(),
                 "  Junta mensual  ", List.of(" Ana ", "", "  ", "Pedro"));
 
         assertEquals("Junta mensual", reunion.getTitulo());
@@ -135,7 +135,7 @@ class ReunionTest {
 
     @Test
     void getParticipantesDevuelveUnaListaInmutable() {
-        Reunion reunion = new Reunion(UUID.randomUUID(), UUID.randomUUID(), null, LocalDate.now(), null, List.of("Ana"));
+        Reunion reunion = new Reunion(UUID.randomUUID(), UUID.randomUUID(), LocalDate.now(), null, List.of("Ana"));
 
         assertThrows(UnsupportedOperationException.class, () -> reunion.getParticipantes().add("Pedro"));
     }
@@ -143,7 +143,7 @@ class ReunionTest {
     // --- Reuniones programadas (ADR-008) ---
 
     private Reunion programadaPara(LocalDate fecha) {
-        return Reunion.programar(UUID.randomUUID(), UUID.randomUUID(), null, fecha, LocalTime.of(19, 30),
+        return Reunion.programar(UUID.randomUUID(), UUID.randomUUID(), fecha, LocalTime.of(19, 30),
                 "Salón anexo", "Reunión de diáconos", List.of("Ana"));
     }
 
@@ -181,7 +181,7 @@ class ReunionTest {
 
     @Test
     void horaYLugarSonOpcionalesYElLugarEnBlancoSeNormalizaANulo() {
-        Reunion reunion = Reunion.programar(UUID.randomUUID(), UUID.randomUUID(), null, LocalDate.now().plusDays(1),
+        Reunion reunion = Reunion.programar(UUID.randomUUID(), UUID.randomUUID(), LocalDate.now().plusDays(1),
                 null, "   ", null, null);
 
         assertNull(reunion.getHora());
@@ -286,7 +286,7 @@ class ReunionTest {
     }
 
     private Reunion programadaConClipPara(LocalDate fecha) {
-        Reunion reunion = Reunion.programar(UUID.randomUUID(), UUID.randomUUID(), null, fecha, LocalTime.of(10, 0),
+        Reunion reunion = Reunion.programar(UUID.randomUUID(), UUID.randomUUID(), fecha, LocalTime.of(10, 0),
                 "Sala 1", "Junta", List.of());
         ClipAudio clip = nuevoClip(reunion, 1);
         clip.marcarSubidaCompletada(reunion.getId() + "/clip-1.m4a", 60);
@@ -297,7 +297,7 @@ class ReunionTest {
     @Test
     void reconstruirRespetaProgramadaHoraYLugarSinValidarLaFecha() {
         // Una programada del mes pasado que nunca se grabó sigue en BD: leerla no puede fallar.
-        Reunion reunion = Reunion.reconstruir(UUID.randomUUID(), UUID.randomUUID(), null, LocalDate.now().minusMonths(1),
+        Reunion reunion = Reunion.reconstruir(UUID.randomUUID(), UUID.randomUUID(), LocalDate.now().minusMonths(1),
                 LocalTime.of(10, 0), "Sala 1", true, false, "Antigua", List.of());
 
         assertTrue(reunion.estaProgramada());

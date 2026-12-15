@@ -27,7 +27,7 @@ public class ReunionRepositorioAdapter implements ReunionRepositorioPuerto {
     @Override
     public Reunion guardar(Reunion reunion) {
         ReunionJpaEntity entity = new ReunionJpaEntity(
-                reunion.getId(), reunion.getOrganizacionId(), reunion.getEquipoId(),
+                reunion.getId(), reunion.getUsuarioId(),
                 reunion.getFecha(), reunion.getHora(), reunion.getLugar(),
                 reunion.isProgramada(), reunion.isFinalizada(), reunion.getTitulo());
 
@@ -52,8 +52,8 @@ public class ReunionRepositorioAdapter implements ReunionRepositorioPuerto {
     }
 
     @Override
-    public List<Reunion> buscarPorOrganizacion(UUID organizacionId) {
-        return jpaRepository.findByOrganizacionIdOrderByFechaDesc(organizacionId).stream()
+    public List<Reunion> buscarPorUsuario(UUID usuarioId) {
+        return jpaRepository.findByUsuarioIdOrderByFechaDesc(usuarioId).stream()
                 .map(this::aDominio)
                 .toList();
     }
@@ -67,7 +67,7 @@ public class ReunionRepositorioAdapter implements ReunionRepositorioPuerto {
         List<String> participantes = entity.getParticipantes().stream()
                 .map(ParticipanteReunionJpaEntity::getNombre)
                 .toList();
-        Reunion reunion = Reunion.reconstruir(entity.getId(), entity.getOrganizacionId(), entity.getEquipoId(),
+        Reunion reunion = Reunion.reconstruir(entity.getId(), entity.getUsuarioId(),
                 entity.getFecha(), entity.getHora(), entity.getLugar(), entity.isProgramada(), entity.isFinalizada(),
                 entity.getTitulo(), participantes);
         for (ClipAudioJpaEntity c : entity.getClips()) {

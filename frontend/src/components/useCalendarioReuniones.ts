@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ErrorApi, type DatosReunionProgramada } from '../services/api';
+import { useEtiquetas } from '../services/useEtiquetas';
 import type { ReunionesProgramadas } from '../services/useListaReuniones';
 import { aFechaIso, eventosDe, eventosPorDia, mesDe, proximasProgramadas, type EventosDia, type Mes } from '../utils/calendario';
 import type { ActaResumen, ReunionProgramada } from '../types';
@@ -20,7 +21,7 @@ export interface CalendarioReuniones {
   abrirProgramar: () => void;
   abrirEditar: (reunion: ReunionProgramada) => void;
   cerrarHoja: () => void;
-  guardar: (datos: DatosReunionProgramada) => Promise<void>;
+  guardar: (datos: DatosReunionProgramada, etiquetaIds: string[]) => Promise<void>;
 
   aCancelar: ReunionProgramada | null;
   pedirCancelar: (reunion: ReunionProgramada) => void;
@@ -39,6 +40,7 @@ export function useCalendarioReuniones(
   actas: ReadonlyArray<ActaResumen>,
   { programadas, programar, reprogramar, cancelar }: ReunionesProgramadas,
 ): CalendarioReuniones {
+  const { asignar } = useEtiquetas();
   // Un solo "hoy" por montaje: que cambie de día a medianoche con la pantalla
   // abierta no justifica un reloj.
   const [hoyIso] = useState(() => aFechaIso(new Date()));
@@ -60,17 +62,25 @@ export function useCalendarioReuniones(
   }, []);
 
   const guardar = useCallback(
-    async (datos: DatosReunionProgramada) => {
+    async (datos: DatosReunionProgramada, etiquetaIds: string[]) => {
+      let reunionId: string;
       if (hoja.reunion) {
-        await reprogramar(hoja.reunion.id, datos);
+        reunionId = hoja.reunion.id;
+        await reprogramar(reunionId, datos);
       } else {
-        await programar(datos);
+        reunionId = await programar(datos);
+      }
+      // La reunión ya está guardada: si las etiquetas fallan no se deshace ni se
+      // deja la hoja abierta (reintentar duplicaría la reunión). Se pueden volver
+      // a elegir editándola, y la hoja parte de lo que el backend tiene.
+      if (hoja.reunion || etiquetaIds.length > 0) {
+        await asignar(reunionId, etiquetaIds).catch(() => undefined);
       }
       setHoja({ visible: false, reunion: null });
       // La reunión recién guardada se ve donde ha quedado, aunque cambiara de fecha.
       irADia(datos.fechaIso);
     },
-    [hoja.reunion, programar, reprogramar, irADia],
+    [hoja.reunion, programar, reprogramar, asignar, irADia],
   );
 
   const confirmarCancelar = useCallback(

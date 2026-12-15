@@ -20,7 +20,7 @@ necesita su propia política de privacidad para los datos de cuenta.
 |---|---|---|---|
 | Email, contraseña (hash) | Identificación | Supabase Auth (`auth.users`) | Registro |
 | Nombre, teléfono (opcional) | Identificación | Tabla `perfil` | Registro |
-| Nombre de la organización | Identificación (puede ser una iglesia → indicio de creencias) | Tabla `organizacion` | Registro |
+| Nombre de la organización | Ya no se recoge: V17 retira la tabla `organizacion` (ADR-012). El metadato `organizacion_nombre` del registro se ignora | n/a | n/a |
 | Audio de reuniones (voz de todos los asistentes) | Datos personales; voz | Supabase Storage, bucket `meeting_audio` (clips) | Grabación en el móvil/web |
 | Título, fecha, lugar de la reunión | Contexto | Tabla `reunion` | Usuario |
 | Nombres de participantes | Identificación de terceros | Tabla `participante_reunion` | Usuario |
@@ -65,7 +65,7 @@ necesita su propia política de privacidad para los datos de cuenta.
 |---|---|
 | Acceso / portabilidad | Parcial: se pueden descargar actas y transcripciones (PDF/Word/MD); no hay exportación global de la cuenta |
 | Rectificación | Sí, el acta se puede revisar y editar (ADR-010) |
-| Supresión | Reunión sí (cascada + audio); **cuenta y organización no** |
+| Supresión | Reunión sí (cascada + audio); **la cuenta no** |
 | Información / transparencia | **No existe aviso a los asistentes antes de grabar**, ni política de privacidad en la app |
 | Oposición / limitación | Sin procedimiento definido |
 
@@ -74,7 +74,7 @@ necesita su propia política de privacidad para los datos de cuenta.
 1. **Aviso a los asistentes al grabar** (producto): confirmación visible antes de empezar.
 2. **Verificar y fijar región de Render** (o migrar a una región UE) y condiciones de Mistral (DPA, retención, no entrenamiento).
 3. ~~Limpiar `enlace_compartido` caducados~~ — hecho (`LimpiezaEnlacesCaducadosJob`, cada hora).
-4. **Borrado de cuenta completo** (perfil, organización, reuniones, audios, usuario de Auth).
+4. **Borrado de cuenta completo** (perfil, etiquetas, reuniones, audios, usuario de Auth).
 5. **Política de retención** de audios y actas (plazo configurable o por defecto).
 6. **Audio huérfano** si falla el borrado en Storage: reintento o tarea de limpieza.
 7. **Política de privacidad, términos y contrato de encargo** (documentos, no código).
