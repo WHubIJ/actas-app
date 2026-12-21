@@ -32,7 +32,10 @@ import java.util.stream.Collectors;
 public class MistralTranscriptorAdapter implements TranscriptorPuerto {
 
     private static final String ENDPOINT_TRANSCRIPCIONES = "https://api.mistral.ai/v1/audio/transcriptions";
-    private static final Duration TIMEOUT = Duration.ofSeconds(120);
+    private static final Duration TIMEOUT_CONEXION = Duration.ofSeconds(30);
+    // Con diarize=true Mistral tarda en responder en proporción a la duración del audio:
+    // con 120 s fallaban los clips de más de ~10 min (3 reintentos y FALLIDA).
+    private static final Duration TIMEOUT_LECTURA = Duration.ofMinutes(10);
 
     private final RestClient restClient;
     private final String mistralApiKey;
@@ -54,8 +57,8 @@ public class MistralTranscriptorAdapter implements TranscriptorPuerto {
         this.serviceRoleKey = serviceRoleKey;
 
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout((int) TIMEOUT.toMillis());
-        requestFactory.setReadTimeout((int) TIMEOUT.toMillis());
+        requestFactory.setConnectTimeout((int) TIMEOUT_CONEXION.toMillis());
+        requestFactory.setReadTimeout((int) TIMEOUT_LECTURA.toMillis());
         this.restClient = RestClient.builder().requestFactory(requestFactory).build();
     }
 
